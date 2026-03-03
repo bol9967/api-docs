@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skydell Medical - eLearning Content API Documentation</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #232f3e; line-height: 1.6; background: #f0f2f5; }
+
+        /* ── Top Navbar ── */
+        .navbar { position: fixed; top: 0; left: 0; right: 0; height: 56px; background: #232f3e; z-index: 100; display: flex; align-items: center; padding: 0 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .navbar-logo { display: flex; align-items: center; gap: 12px; }
+        .navbar-logo img { height: 30px; filter: brightness(0) invert(1); }
+        .navbar-logo-divider { width: 1px; height: 24px; background: rgba(255,255,255,0.2); }
+        .navbar-title { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; }
+        .navbar-title span { color: #3eb893; }
+        .navbar-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+        .navbar-version { color: rgba(255,255,255,0.4); font-size: 11px; margin-right: 12px; }
+        .navbar-hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; margin-left: auto; }
+        .navbar-hamburger span { display: block; width: 20px; height: 2px; background: #fff; margin: 4px 0; border-radius: 2px; transition: all 0.3s; }
+        .navbar-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+        .navbar-hamburger.open span:nth-child(2) { opacity: 0; }
+        .navbar-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+        .sidebar-overlay { display: none; position: fixed; top: 56px; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 49; }
+
+        /* ── Theme Toggle ── */
+        .theme-toggle { background: none; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; cursor: pointer; padding: 6px 8px; margin-left: 12px; display: flex; align-items: center; transition: background 0.2s; }
+        .theme-toggle:hover { background: rgba(255,255,255,0.1); }
+        .theme-toggle svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.7); transition: fill 0.2s; }
+
+        /* ── Sidebar ── */
+        .sidebar { position: fixed; top: 56px; left: 0; width: 260px; height: calc(100vh - 56px); background: #fff; border-right: 1px solid #e2e8f0; overflow-y: auto; padding: 20px 0; z-index: 50; }
+        .sidebar-section { padding: 0 16px; margin-bottom: 6px; }
+        .sidebar-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #a0aec0; padding: 8px 16px 4px; }
+        .sidebar a { display: flex; align-items: center; gap: 8px; padding: 7px 16px; color: #4a5568; text-decoration: none; font-size: 13px; border-radius: 6px; margin: 1px 8px; transition: all 0.15s; }
+        .sidebar a:hover { background: #f0f5fa; color: #0e5b9c; }
+        .sidebar a.active { background: #e9f0f8; color: #0e5b9c; font-weight: 600; border-left: 3px solid #0e5b9c; margin-left: 5px; padding-left: 13px; }
+        .sidebar a .nav-badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 3px; color: #fff; background: #3eb893; margin-left: auto; }
+        .sidebar-search { padding: 0 12px 12px; position: relative; }
+        .sidebar-search input { width: 100%; padding: 7px 10px 7px 32px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; font-family: inherit; outline: none; background: #f7fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 10px center no-repeat; transition: border-color 0.2s; }
+        .sidebar-search input:focus { border-color: #0e5b9c; background-color: #fff; }
+        .sidebar-no-results { display: none; padding: 12px 16px; color: #a0aec0; font-size: 12px; text-align: center; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+        /* ── Scroll Progress Bar ── */
+        .progress-bar { position: fixed; top: 56px; left: 260px; right: 0; height: 3px; background: transparent; z-index: 101; }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3eb893, #0e5b9c); transition: width 0.1s; border-radius: 0 2px 2px 0; }
+
+        /* ── Main Content ── */
+        .main { margin-left: 260px; margin-top: 56px; padding: 0; }
+
+        /* ── Hero / Cover ── */
+        .cover { background: linear-gradient(135deg, #0e5b9c 0%, #232f3e 60%, #1a2530 100%); color: #fff; padding: 48px 48px 40px; position: relative; overflow: hidden; }
+        .cover::before { content: ''; position: absolute; top: -60px; right: -60px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(62,184,147,0.25) 0%, transparent 70%); animation: pulse-glow 4s ease-in-out infinite; }
+        .cover::after { content: ''; position: absolute; bottom: -40px; left: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(14,91,156,0.3) 0%, transparent 70%); animation: pulse-glow 4s ease-in-out 2s infinite; }
+        @keyframes pulse-glow { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.15); opacity: 1; } }
+        .cover-grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: linear-gradient(rgba(62,184,147,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(62,184,147,0.06) 1px, transparent 1px); background-size: 40px 40px; animation: grid-scroll 20s linear infinite; }
+        @keyframes grid-scroll { 0% { transform: translate(0, 0); } 100% { transform: translate(40px, 40px); } }
+        .cover-content { position: relative; z-index: 1; }
+        .cover-badge { display: inline-block; background: rgba(62,184,147,0.2); border: 1px solid rgba(62,184,147,0.4); color: #3eb893; padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; }
+        .cover h1 { font-size: 32px; color: #fff; border: none; padding: 0; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .cover .subtitle { color: rgba(255,255,255,0.7); font-size: 15px; margin-bottom: 4px; }
+        .cover .version { color: rgba(255,255,255,0.4); font-size: 12px; margin-bottom: 0; }
+        .cover-endpoints { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+        .cover-ep { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 6px 14px; border-radius: 6px; font-family: 'Consolas', monospace; font-size: 11.5px; color: rgba(255,255,255,0.75); cursor: pointer; transition: all 0.2s; }
+        .cover-ep:hover { background: rgba(62,184,147,0.2); border-color: #3eb893; color: #fff; transform: translateY(-2px); }
+        .cover-ep span { color: #3eb893; font-weight: 700; margin-right: 6px; }
+
+        /* ── Quick-Start Cards ── */
+        .quick-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 28px 48px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+        .quick-card { padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+        .quick-card:hover { border-color: #3eb893; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(14,91,156,0.1); }
+        .quick-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #3eb893; transform: scaleX(0); transition: transform 0.3s; transform-origin: left; }
+        .quick-card:hover::before { transform: scaleX(1); }
+        .quick-card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 18px; }
+        .quick-card-icon.create { background: #e8f6f1; color: #3eb893; }
+        .quick-card-icon.read { background: #e9f0f8; color: #0e5b9c; }
+        .quick-card-icon.list { background: #fef3e2; color: #d69e2e; }
+        .quick-card-icon.update { background: #f0e8f6; color: #805ad5; }
+        .quick-card h4 { margin: 0 0 4px; font-size: 14px; color: #232f3e; }
+        .quick-card p { margin: 0; font-size: 11px; color: #718096; line-height: 1.4; }
+
+        /* ── Content Area ── */
+        .content { padding: 32px 48px 48px; }
+
+        /* ── Typography ── */
+        h1 { font-size: 28px; color: #0e5b9c; border-bottom: 3px solid #0e5b9c; padding-bottom: 10px; margin-bottom: 8px; }
+        h2 { font-size: 22px; color: #0e5b9c; margin-top: 40px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; scroll-margin-top: 72px; }
+        h3 { font-size: 17px; color: #232f3e; margin-top: 24px; margin-bottom: 8px; }
+        h4 { font-size: 15px; color: #4a5568; margin-top: 16px; margin-bottom: 6px; }
+        p { margin-bottom: 10px; font-size: 14px; }
+        ul { margin-left: 20px; margin-bottom: 12px; font-size: 14px; }
+        li { margin-bottom: 4px; }
+
+        /* ── Tables ── */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        th { background-color: #0e5b9c; color: white; text-align: left; padding: 10px 14px; font-weight: 600; }
+        td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; background: #fff; }
+        tr:nth-child(even) td { background-color: #f7fafc; }
+
+        /* ── Code ── */
+        code { background-color: #edf2f7; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; color: #0e5b9c; }
+        .pre-wrapper { position: relative; margin-bottom: 16px; }
+        .pre-wrapper pre { margin-bottom: 0; }
+        pre { background-color: #232f3e; color: #e2e8f0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; font-size: 12.5px; line-height: 1.5; font-family: 'Consolas', 'Courier New', monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .copy-btn { position: absolute; top: 8px; right: 8px; background: #0e5b9c; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 11px; font-family: 'Segoe UI', Arial, sans-serif; cursor: pointer; z-index: 1; }
+        .copy-btn:hover { background: #3eb893; }
+        .copy-btn.copied { background: #3eb893; }
+        pre .key { color: #7cc4f5; }
+        pre .string { color: #3eb893; }
+        pre .number { color: #fbd38d; }
+        pre .comment { color: #718096; font-style: italic; }
+
+        /* ── Components ── */
+        .endpoint-badge { display: inline-block; background-color: #3eb893; color: white; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; margin-right: 8px; letter-spacing: 0.5px; }
+        .endpoint-url { font-family: 'Consolas', monospace; font-size: 15px; color: #232f3e; }
+        .note { background-color: #e8f6f1; border-left: 4px solid #3eb893; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 13px; }
+        .warning { background-color: #e9f0f8; border-left: 4px solid #0e5b9c; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 13px; }
+        .section-divider { border: none; border-top: 2px solid #e2e8f0; margin: 32px 0; }
+        .field-required { color: #e53e3e; font-weight: 600; font-size: 11px; }
+        .field-optional { color: #718096; font-size: 11px; }
+
+        /* ── Anchor Links ── */
+        .anchor-link { opacity: 0; margin-left: 8px; text-decoration: none; color: #a0aec0; font-size: 0.8em; transition: opacity 0.2s; cursor: pointer; }
+        h2:hover .anchor-link, h3:hover .anchor-link { opacity: 1; }
+        .anchor-link:hover { color: #3eb893; }
+
+        /* ── API Playground ── */
+        .playground { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0; margin-top: 24px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        .playground-header { background: linear-gradient(135deg, #232f3e 0%, #0e5b9c 100%); color: #fff; padding: 0; display: flex; align-items: stretch; }
+        .playground-header-left { display: flex; align-items: center; gap: 10px; padding: 14px 20px; flex: 1; }
+        .playground-header-left h3 { color: #fff; margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+        .playground-header-left h3 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3eb893; animation: pulse-dot 2s ease-in-out infinite; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .playground-header-right { display: flex; align-items: center; gap: 8px; padding: 10px 20px; }
+        .playground-header .env-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .playground-header .env-badge.sandbox { background: rgba(62,184,147,0.2); color: #3eb893; }
+        .playground-header .env-badge.production { background: rgba(229,62,62,0.2); color: #fc8181; }
+        .playground-header .env-badge .env-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .playground-header .env-badge.sandbox .env-dot { background: #3eb893; }
+        .playground-header .env-badge.production .env-dot { background: #fc8181; }
+        .playground-header .env-select { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-family: inherit; cursor: pointer; backdrop-filter: blur(4px); }
+        .playground-header .env-select option { background: #232f3e; color: #fff; }
+        .playground-tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #f7fafc; }
+        .playground-tab { padding: 10px 20px; font-size: 12px; font-weight: 600; color: #718096; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .playground-tab:hover { color: #0e5b9c; background: rgba(14,91,156,0.04); }
+        .playground-tab.active { color: #0e5b9c; border-bottom-color: #0e5b9c; background: #fff; }
+        .playground-tab .tab-icon { width: 14px; height: 14px; opacity: 0.6; }
+        .playground-tab.active .tab-icon { opacity: 1; }
+        .playground-tab-panel { display: none; }
+        .playground-tab-panel.active { display: block; }
+        .playground-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 480px; }
+        .playground-request, .playground-response { padding: 0; display: flex; flex-direction: column; }
+        .playground-request { border-right: 1px solid #e2e8f0; }
+        .playground-pane-header { padding: 10px 16px; border-bottom: 1px solid #e2e8f0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #718096; background: #f7fafc; display: flex; align-items: center; justify-content: space-between; }
+        .playground-pane-header .status { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+        .playground-pane-header .status .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .playground-pane-header .status.s200 { color: #3eb893; }
+        .playground-pane-header .status.s200 .status-dot { background: #3eb893; }
+        .playground-pane-header .status.s400, .playground-pane-header .status.serr { color: #e53e3e; }
+        .playground-pane-header .status.s400 .status-dot, .playground-pane-header .status.serr .status-dot { background: #e53e3e; }
+        .playground-config { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px; }
+        .playground-config label { font-size: 10px; font-weight: 700; color: #4a5568; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+        .playground-config input, .playground-config select { width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; transition: all 0.2s; background: #fff; }
+        .playground-config input:focus, .playground-config select:focus { border-color: #0e5b9c; box-shadow: 0 0 0 3px rgba(14,91,156,0.1); }
+        .playground-config .input-with-icon { position: relative; }
+        .playground-config .input-with-icon input { padding-left: 34px; }
+        .playground-config .input-with-icon .input-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #a0aec0; }
+        .playground-config .input-with-icon .toggle-visibility { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #a0aec0; padding: 2px; }
+        .playground-config .input-with-icon .toggle-visibility:hover { color: #4a5568; }
+        .playground-row { display: flex; gap: 10px; }
+        .playground-row > * { flex: 1; }
+        .playground-method-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; background: #3eb893; color: #fff; margin-right: 4px; }
+        .playground-endpoint-select { position: relative; }
+        .playground-endpoint-select select { padding-left: 54px; }
+        .playground-editor { flex: 1; position: relative; }
+        .playground-editor-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; background: #f0f4f8; border-bottom: 1px solid #e2e8f0; }
+        .playground-editor-toolbar span { font-size: 10px; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px; }
+        .playground-editor-toolbar .toolbar-actions { display: flex; gap: 4px; }
+        .playground-editor-toolbar button { background: none; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 8px; font-size: 10px; color: #718096; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+        .playground-editor-toolbar button:hover { border-color: #0e5b9c; color: #0e5b9c; }
+        .playground-editor textarea { width: 100%; height: 100%; min-height: 260px; padding: 14px 16px; border: none; outline: none; font-family: 'Consolas', 'Courier New', monospace; font-size: 12.5px; line-height: 1.7; resize: none; background: #fafbfc; color: #232f3e; tab-size: 4; }
+        .playground-editor .line-numbers { position: absolute; left: 0; top: 0; bottom: 0; width: 38px; background: #f0f4f8; border-right: 1px solid #e2e8f0; padding: 14px 0; font-family: 'Consolas', 'Courier New', monospace; font-size: 12.5px; line-height: 1.7; color: #c4cdd5; text-align: right; pointer-events: none; overflow: hidden; }
+        .playground-editor .line-numbers span { display: block; padding-right: 8px; }
+        .playground-editor.has-lines textarea { padding-left: 50px; }
+        .playground-response-body { flex: 1; position: relative; overflow: auto; }
+        .playground-response-body pre { margin: 0; border-radius: 0; min-height: 100%; box-shadow: none; font-size: 12.5px; line-height: 1.7; }
+        .playground-response-body .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 340px; color: #a0aec0; font-size: 13px; gap: 12px; }
+        .playground-response-body .empty-state svg { width: 48px; height: 48px; fill: none; stroke: #d1d5db; stroke-width: 1.5; }
+        .playground-response-body .empty-state .empty-hint { font-size: 11px; color: #c4cdd5; }
+        .playground-response-meta { display: flex; gap: 16px; padding: 8px 16px; border-top: 1px solid #e2e8f0; background: #f7fafc; font-size: 11px; color: #718096; }
+        .playground-response-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+        .playground-response-meta .meta-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; color: #a0aec0; }
+        .playground-actions { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; align-items: center; background: #f7fafc; }
+        .btn-send { background: linear-gradient(135deg, #0e5b9c, #3eb893); color: #fff; border: none; padding: 9px 24px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.3s; box-shadow: 0 2px 8px rgba(14,91,156,0.3); }
+        .btn-send:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(14,91,156,0.4); }
+        .btn-send:active { transform: translateY(0); }
+        .btn-send:disabled { background: #a0aec0; cursor: not-allowed; box-shadow: none; transform: none; }
+        .btn-send.loading { background: linear-gradient(135deg, #3eb893, #0e5b9c); }
+        .btn-clear { background: none; border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 6px; font-size: 12px; color: #718096; font-family: inherit; cursor: pointer; transition: all 0.2s; }
+        .btn-clear:hover { border-color: #0e5b9c; color: #0e5b9c; }
+        .playground-timer { margin-left: auto; font-size: 11px; color: #a0aec0; display: flex; align-items: center; gap: 4px; }
+        .playground-timer svg { width: 12px; height: 12px; }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .playground-history { max-height: 300px; overflow-y: auto; }
+        .playground-history-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f0f4f8; cursor: pointer; transition: background 0.15s; font-size: 12px; }
+        .playground-history-item:hover { background: #f7fafc; }
+        .playground-history-item .hist-method { font-size: 10px; font-weight: 700; color: #3eb893; min-width: 36px; }
+        .playground-history-item .hist-endpoint { color: #232f3e; font-family: 'Consolas', monospace; flex: 1; }
+        .playground-history-item .hist-status { font-weight: 600; font-size: 11px; }
+        .playground-history-item .hist-status.ok { color: #3eb893; }
+        .playground-history-item .hist-status.err { color: #e53e3e; }
+        .playground-history-item .hist-time { color: #a0aec0; font-size: 11px; }
+        .playground-history-empty { padding: 40px 16px; text-align: center; color: #a0aec0; font-size: 13px; }
+        .playground-tab .bookmark-count { background: #0e5b9c; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 8px; margin-left: 4px; }
+        .playground-bookmarks { padding: 0; }
+        .playground-bookmark-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #f0f4f8; cursor: pointer; transition: background 0.15s; font-size: 12px; }
+        .playground-bookmark-item:hover { background: #f7fafc; }
+        .playground-bookmark-item .bm-name { font-weight: 600; color: #232f3e; flex: 1; }
+        .playground-bookmark-item .bm-endpoint { font-family: 'Consolas', monospace; color: #718096; font-size: 11px; }
+        .playground-bookmark-item .bm-delete { background: none; border: none; color: #e53e3e; cursor: pointer; opacity: 0; transition: opacity 0.2s; padding: 4px; }
+        .playground-bookmark-item:hover .bm-delete { opacity: 1; }
+        .playground-bookmark-empty { padding: 40px 16px; text-align: center; color: #a0aec0; font-size: 13px; }
+        .playground-bookmark-add { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+        .playground-bookmark-add input { flex: 1; padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 12px; font-family: inherit; outline: none; }
+        .playground-bookmark-add input:focus { border-color: #0e5b9c; }
+        .playground-bookmark-add button { background: #0e5b9c; color: #fff; border: none; padding: 6px 14px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .playground-snippets { display: flex; gap: 4px; padding: 6px 16px; border-bottom: 1px solid #e2e8f0; background: #f7fafc; flex-wrap: wrap; }
+        .snippet-btn { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 10px; font-size: 10px; color: #0e5b9c; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.2s; }
+        .snippet-btn:hover { background: #0e5b9c; color: #fff; border-color: #0e5b9c; }
+        .playground.fullscreen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000; border-radius: 0; margin: 0; border: none; }
+        .playground.fullscreen .playground-body { min-height: calc(100vh - 200px); }
+        .btn-fullscreen { background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; padding: 6px; border-radius: 4px; transition: all 0.2s; }
+        .btn-fullscreen:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .playground-response-search { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid #e2e8f0; background: #f7fafc; }
+        .playground-response-search input { flex: 1; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 11px; font-family: inherit; outline: none; }
+        .playground-response-search input:focus { border-color: #0e5b9c; }
+        .playground-response-search .search-count { font-size: 10px; color: #a0aec0; white-space: nowrap; }
+        .pg-image-preview { margin: 12px 16px; padding: 12px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center; }
+        .pg-image-preview img { max-width: 200px; max-height: 200px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .pg-image-preview .img-label { font-size: 10px; color: #a0aec0; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pg-shortcuts-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10001; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+        .pg-shortcuts-overlay.active { display: flex; }
+        .pg-shortcuts-modal { background: #fff; border-radius: 12px; padding: 24px 28px; max-width: 420px; width: 90%; box-shadow: 0 16px 48px rgba(0,0,0,0.2); }
+        .pg-shortcuts-modal h4 { margin: 0 0 16px; font-size: 15px; color: #232f3e; }
+        .pg-shortcuts-modal .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+        .pg-shortcuts-modal .shortcut-row:last-child { border-bottom: none; }
+        .pg-shortcuts-modal .shortcut-keys { display: flex; gap: 4px; }
+        .pg-shortcuts-modal kbd { background: #f0f4f8; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-family: inherit; color: #4a5568; }
+        .pg-shortcuts-modal .shortcut-close { background: none; border: 1px solid #e2e8f0; padding: 6px 16px; border-radius: 6px; font-size: 12px; color: #718096; cursor: pointer; margin-top: 16px; width: 100%; }
+        .pg-health { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.7); }
+        .pg-health .health-dot { width: 6px; height: 6px; border-radius: 50%; background: #a0aec0; transition: background 0.3s; }
+        .pg-health .health-dot.online { background: #3eb893; }
+        .pg-health .health-dot.offline { background: #e53e3e; }
+        .pg-health .health-dot.checking { background: #ecc94b; animation: pulse-dot 1s ease-in-out infinite; }
+        .pg-live-timer { font-family: 'Consolas', monospace; font-size: 12px; color: #3eb893; font-weight: 600; }
+
+        /* Dark mode playground */
+        body.dark .playground { background: #1e2228; border-color: #2d333b; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+        body.dark .playground-header { background: linear-gradient(135deg, #1a1e24 0%, #0e4a80 100%); }
+        body.dark .playground-tabs { background: #232930; border-color: #2d333b; }
+        body.dark .playground-tab { color: #6b7280; }
+        body.dark .playground-tab:hover { color: #60a5fa; background: rgba(96,165,250,0.06); }
+        body.dark .playground-tab.active { color: #60a5fa; border-bottom-color: #60a5fa; background: #1e2228; }
+        body.dark .playground-request { border-color: #2d333b; }
+        body.dark .playground-pane-header { background: #232930; border-color: #2d333b; color: #6b7280; }
+        body.dark .playground-config { border-color: #2d333b; }
+        body.dark .playground-config input, body.dark .playground-config select { background: #262c34; border-color: #3a4149; color: #d1d5db; }
+        body.dark .playground-config input:focus, body.dark .playground-config select:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.15); }
+        body.dark .playground-config label { color: #9ca3af; }
+        body.dark .playground-editor-toolbar { background: #262c34; border-color: #2d333b; }
+        body.dark .playground-editor-toolbar button { border-color: #3a4149; color: #6b7280; }
+        body.dark .playground-editor-toolbar button:hover { border-color: #60a5fa; color: #60a5fa; }
+        body.dark .playground-editor textarea { background: #1a1e24; color: #d1d5db; }
+        body.dark .playground-editor .line-numbers { background: #1e2228; border-color: #2d333b; color: #4b5563; }
+        body.dark .playground-actions { border-color: #2d333b; background: #232930; }
+        body.dark .btn-send { background: linear-gradient(135deg, #1d6fac, #3eb893); }
+        body.dark .btn-clear { border-color: #3a4149; color: #6b7280; }
+        body.dark .btn-clear:hover { border-color: #60a5fa; color: #60a5fa; }
+        body.dark .playground-response-body .empty-state { color: #4b5563; }
+        body.dark .playground-response-body .empty-state svg { stroke: #3a4149; }
+        body.dark .playground-response-meta { background: #232930; border-color: #2d333b; color: #6b7280; }
+        body.dark .playground-history-item { border-color: #2d333b; }
+        body.dark .playground-history-item:hover { background: #262c34; }
+        body.dark .playground-history-item .hist-endpoint { color: #d1d5db; }
+        body.dark .playground-history-empty { color: #4b5563; }
+        body.dark .playground-tab .bookmark-count { background: #60a5fa; }
+        body.dark .playground-bookmark-item { border-color: #2d333b; }
+        body.dark .playground-bookmark-item:hover { background: #262c34; }
+        body.dark .playground-bookmark-item .bm-name { color: #d1d5db; }
+        body.dark .playground-bookmark-item .bm-endpoint { color: #6b7280; }
+        body.dark .playground-bookmark-add { border-color: #2d333b; }
+        body.dark .playground-bookmark-add input { background: #262c34; border-color: #3a4149; color: #d1d5db; }
+        body.dark .playground-bookmark-empty { color: #4b5563; }
+        body.dark .playground-snippets { background: #232930; border-color: #2d333b; }
+        body.dark .snippet-btn { background: #262c34; border-color: #3a4149; color: #60a5fa; }
+        body.dark .snippet-btn:hover { background: #60a5fa; color: #1e2228; border-color: #60a5fa; }
+        body.dark .playground-response-search { background: #232930; border-color: #2d333b; }
+        body.dark .playground-response-search input { background: #262c34; border-color: #3a4149; color: #d1d5db; }
+        body.dark .pg-image-preview { background: #262c34; border-color: #2d333b; }
+        body.dark .pg-shortcuts-modal { background: #1e2228; }
+        body.dark .pg-shortcuts-modal h4 { color: #d1d5db; }
+        body.dark .pg-shortcuts-modal .shortcut-row { border-color: #2d333b; color: #d1d5db; }
+        body.dark .pg-shortcuts-modal kbd { background: #262c34; border-color: #3a4149; color: #9ca3af; }
+
+        /* ── Footer ── */
+        .footer { text-align: center; padding: 40px 48px; border-top: 2px solid #e2e8f0; margin-top: 48px; background: #f7fafc; }
+        .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+        .footer-links a { color: #0e5b9c; text-decoration: none; font-size: 12px; font-weight: 500; transition: color 0.2s; }
+        .footer-links a:hover { color: #3eb893; }
+        body.dark .footer { background: #1a1e24; border-color: #2d333b; }
+        body.dark .footer-links a { color: #7cc4f5; }
+        body.dark .footer-links a:hover { color: #3eb893; }
+
+        /* ── Dark Mode ── */
+        body.dark { background: #1a1e24; color: #d1d5db; }
+        body.dark .sidebar { background: #1e2228; border-color: #2d333b; }
+        body.dark .sidebar a { color: #9ca3af; }
+        body.dark .sidebar a:hover { background: #262c34; color: #7cc4f5; }
+        body.dark .sidebar a.active { background: #1a2a3a; color: #7cc4f5; border-color: #3eb893; }
+        body.dark .sidebar-label { color: #6b7280; }
+        body.dark .sidebar-search input { background-color: #262c34; border-color: #2d333b; color: #d1d5db; }
+        body.dark .sidebar-search input:focus { border-color: #3eb893; }
+        body.dark .content { color: #d1d5db; }
+        body.dark h1, body.dark h2 { color: #7cc4f5; border-color: #2d333b; }
+        body.dark h3 { color: #d1d5db; }
+        body.dark h4 { color: #9ca3af; }
+        body.dark table { box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        body.dark td { background: #1e2228; border-color: #2d333b; }
+        body.dark tr:nth-child(even) td { background: #232930; }
+        body.dark code { background: #2d333b; color: #7cc4f5; }
+        body.dark .note { background: #1a2a26; border-color: #3eb893; }
+        body.dark .warning { background: #1a2230; border-color: #0e5b9c; }
+        body.dark .section-divider { border-color: #2d333b; }
+        body.dark .endpoint-url { color: #d1d5db; }
+        body.dark .footer { border-color: #2d333b; }
+        body.dark .progress-bar-fill { background: linear-gradient(90deg, #3eb893, #7cc4f5); }
+        body.dark .quick-cards { background: #1e2228; border-color: #2d333b; }
+        body.dark .quick-card { border-color: #2d333b; background: #232930; }
+        body.dark .quick-card:hover { border-color: #3eb893; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        body.dark .quick-card h4 { color: #d1d5db; }
+        body.dark .quick-card p { color: #6b7280; }
+
+        /* ── Back to Top ── */
+        .back-to-top { position: fixed; bottom: 24px; right: 24px; width: 40px; height: 40px; background: #0e5b9c; color: #fff; border: none; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s, background 0.2s; z-index: 99; pointer-events: none; }
+        .back-to-top.visible { opacity: 1; pointer-events: auto; }
+        .back-to-top:hover { background: #3eb893; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .quick-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .progress-bar { left: 0; }
+            .navbar-hamburger { display: block; }
+            .cover { padding: 32px 24px; }
+            .content { padding: 24px; }
+            .quick-cards { grid-template-columns: 1fr; padding: 20px 24px; }
+            .playground-body { grid-template-columns: 1fr; }
+            .playground-request { border-right: none; border-bottom: 1px solid #e2e8f0; }
+            .playground-editor textarea { min-height: 180px; }
+            .playground-header { flex-direction: column; }
+            .playground-header-left { padding: 12px 16px; }
+            .playground-header-right { padding: 8px 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+            .playground-tabs { overflow-x: auto; }
+            .playground-actions { flex-wrap: wrap; }
+            .playground-response-meta { flex-wrap: wrap; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Top Navbar ── -->
+<nav class="navbar">
+    <div class="navbar-logo">
+        <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" style="display:flex;align-items:center;cursor:pointer;">
+            <img src="https://www.skydellmedical.com/web/image/6501-b242c032/My%20Website.svg" alt="Skydell Medical" onerror="this.style.display='none'">
+        </a>
+        <div class="navbar-logo-divider"></div>
+        <div class="navbar-title"><span>eLearning API</span> Documentation</div>
+    </div>
+    <div class="navbar-actions">
+        <div class="navbar-version">v1.0</div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+            <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+        </button>
+    </div>
+    <button class="navbar-hamburger" id="menuToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- ── Scroll Progress Bar ── -->
+<div class="progress-bar"><div class="progress-bar-fill" id="progressBar"></div></div>
+
+<!-- ── Sidebar Overlay ── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── Sidebar Navigation ── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="Search sections..." autocomplete="off">
+    </div>
+    <div class="sidebar-no-results" id="noResults">No sections found</div>
+    <div class="sidebar-label">Getting Started</div>
+    <div class="sidebar-section">
+        <a href="#overview">Overview</a>
+        <a href="#authentication">Authentication</a>
+        <a href="#rate-limiting">Rate Limiting</a>
+        <a href="#idempotency">Idempotency</a>
+        <a href="#error-handling">Error Handling</a>
+    </div>
+    <div class="sidebar-label">Course Endpoints</div>
+    <div class="sidebar-section">
+        <a href="#course-create">Create Course <span class="nav-badge">POST</span></a>
+        <a href="#course-update">Update Course <span class="nav-badge">POST</span></a>
+        <a href="#course-list">List Courses <span class="nav-badge">POST</span></a>
+        <a href="#course-get">Get Course <span class="nav-badge">POST</span></a>
+        <a href="#course-publish">Publish / Unpublish <span class="nav-badge">POST</span></a>
+        <a href="#course-delete">Delete Course <span class="nav-badge">POST</span></a>
+    </div>
+    <div class="sidebar-label">Slide Endpoints</div>
+    <div class="sidebar-section">
+        <a href="#slide-create">Create Slide <span class="nav-badge">POST</span></a>
+        <a href="#slide-update">Update Slide <span class="nav-badge">POST</span></a>
+        <a href="#slide-list">List Slides <span class="nav-badge">POST</span></a>
+        <a href="#slide-get">Get Slide <span class="nav-badge">POST</span></a>
+        <a href="#slide-publish">Publish / Unpublish <span class="nav-badge">POST</span></a>
+        <a href="#slide-delete">Delete Slide <span class="nav-badge">POST</span></a>
+        <a href="#slide-reorder">Reorder Slides <span class="nav-badge">POST</span></a>
+    </div>
+    <div class="sidebar-label">Other Endpoints</div>
+    <div class="sidebar-section">
+        <a href="#category-endpoints">Categories <span class="nav-badge">POST</span></a>
+        <a href="#quiz-endpoints">Quiz Questions <span class="nav-badge">POST</span></a>
+        <a href="#resource-endpoints">Resources <span class="nav-badge">POST</span></a>
+        <a href="#schema-endpoint">API Schema <span class="nav-badge">GET</span></a>
+    </div>
+    <div class="sidebar-label">Tools</div>
+    <div class="sidebar-section">
+        <a href="#playground">API Playground <span class="nav-badge" style="background:#805ad5;">LIVE</span></a>
+    </div>
+    <div class="sidebar-label">Reference</div>
+    <div class="sidebar-section">
+        <a href="#error-codes">Error Codes</a>
+        <a href="#content-types">Content Types</a>
+    </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main">
+
+<!-- ── Hero Cover ── -->
+<div class="cover">
+    <div class="cover-grid"></div>
+    <div class="cover-content">
+        <div class="cover-badge">API Documentation</div>
+        <h1>eLearning Content API</h1>
+        <p class="subtitle">Skydell Medical &mdash; External Partner eLearning Integration Guide</p>
+        <p class="version">Version 1.0 &nbsp;|&nbsp; March 2026</p>
+        <div class="cover-endpoints">
+            <div class="cover-ep" onclick="document.getElementById('course-create').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/course/create</div>
+            <div class="cover-ep" onclick="document.getElementById('slide-create').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/slide/create</div>
+            <div class="cover-ep" onclick="document.getElementById('course-list').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/course/list</div>
+            <div class="cover-ep" onclick="document.getElementById('slide-list').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/slide/list</div>
+            <div class="cover-ep" onclick="document.getElementById('quiz-endpoints').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/quiz/set_questions</div>
+            <div class="cover-ep" onclick="document.getElementById('resource-endpoints').scrollIntoView({behavior:'smooth'})"><span>POST</span>/v1/resource/add</div>
+            <div class="cover-ep" onclick="document.getElementById('schema-endpoint').scrollIntoView({behavior:'smooth'})"><span>GET</span>/v1/schema.json</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Quick-Start Cards ── -->
+<div class="quick-cards">
+    <div class="quick-card" onclick="document.getElementById('course-create').scrollIntoView({behavior:'smooth'})">
+        <div class="quick-card-icon create">+</div>
+        <h4>Create Course</h4>
+        <p>Create a new eLearning course with enrollment and visibility settings</p>
+    </div>
+    <div class="quick-card" onclick="document.getElementById('slide-create').scrollIntoView({behavior:'smooth'})">
+        <div class="quick-card-icon read">&#128218;</div>
+        <h4>Create Slide</h4>
+        <p>Add articles, videos, documents, infographics, or quizzes</p>
+    </div>
+    <div class="quick-card" onclick="document.getElementById('course-list').scrollIntoView({behavior:'smooth'})">
+        <div class="quick-card-icon list">&#9776;</div>
+        <h4>List Courses</h4>
+        <p>Browse all your courses with pagination</p>
+    </div>
+    <div class="quick-card" onclick="document.getElementById('quiz-endpoints').scrollIntoView({behavior:'smooth'})">
+        <div class="quick-card-icon update">&#10003;</div>
+        <h4>Quiz Builder</h4>
+        <p>Create quiz questions with correct/incorrect answers</p>
+    </div>
+</div>
+
+<div class="content">
+
+<!-- ─────────────────────────────────── OVERVIEW ─────────────────────────────────── -->
+
+<h2 id="overview">1. Overview <a class="anchor-link" href="#overview">#</a></h2>
+<p>
+    The eLearning Content API allows authorized external partners to programmatically create and manage
+    eLearning courses and content within the Skydell Medical platform. Partners can create courses,
+    add lessons (articles, videos, documents, images, quizzes), manage quiz questions, and attach
+    downloadable resources.
+</p>
+<p>Each partner receives a unique API token and a set of endpoint URLs. All communication is over HTTPS using JSON.</p>
+
+<h3>Base URL</h3>
+<table>
+    <tr><th>Environment</th><th>Base URL</th></tr>
+    <tr><td><strong>Production</strong></td><td><code>https://skydellmedical.com/elearning_api/v1</code></td></tr>
+    <tr><td><strong>Sandbox</strong></td><td><code>https://uat.skydellmedical.com/elearning_api/v1</code></td></tr>
+</table>
+
+<h3>Available Endpoints</h3>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/elearning_api/v1/course/create?partner_id=ID</code></td><td>POST</td><td>Create a new course</td></tr>
+    <tr><td><code>/elearning_api/v1/course/update?partner_id=ID</code></td><td>POST</td><td>Update an existing course</td></tr>
+    <tr><td><code>/elearning_api/v1/course/list?partner_id=ID</code></td><td>POST</td><td>List all your courses</td></tr>
+    <tr><td><code>/elearning_api/v1/course/get?partner_id=ID</code></td><td>POST</td><td>Get course detail with slides</td></tr>
+    <tr><td><code>/elearning_api/v1/course/publish?partner_id=ID</code></td><td>POST</td><td>Publish a course</td></tr>
+    <tr><td><code>/elearning_api/v1/course/unpublish?partner_id=ID</code></td><td>POST</td><td>Unpublish a course</td></tr>
+    <tr><td><code>/elearning_api/v1/course/delete?partner_id=ID</code></td><td>POST</td><td>Archive a course</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/create?partner_id=ID</code></td><td>POST</td><td>Create a slide/lesson</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/update?partner_id=ID</code></td><td>POST</td><td>Update a slide</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/list?partner_id=ID</code></td><td>POST</td><td>List slides</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/get?partner_id=ID</code></td><td>POST</td><td>Get slide detail with questions/resources</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/publish?partner_id=ID</code></td><td>POST</td><td>Publish a slide</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/unpublish?partner_id=ID</code></td><td>POST</td><td>Unpublish a slide</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/delete?partner_id=ID</code></td><td>POST</td><td>Archive a slide</td></tr>
+    <tr><td><code>/elearning_api/v1/slide/reorder?partner_id=ID</code></td><td>POST</td><td>Reorder slides in a course</td></tr>
+    <tr><td><code>/elearning_api/v1/category/create?partner_id=ID</code></td><td>POST</td><td>Create a course section</td></tr>
+    <tr><td><code>/elearning_api/v1/category/list?partner_id=ID</code></td><td>POST</td><td>List course sections</td></tr>
+    <tr><td><code>/elearning_api/v1/quiz/set_questions?partner_id=ID</code></td><td>POST</td><td>Set quiz questions (replace all)</td></tr>
+    <tr><td><code>/elearning_api/v1/resource/add?partner_id=ID</code></td><td>POST</td><td>Add a resource to a slide</td></tr>
+    <tr><td><code>/elearning_api/v1/resource/remove?partner_id=ID</code></td><td>POST</td><td>Remove a resource</td></tr>
+    <tr><td><code>/elearning_api/v1/schema.json</code></td><td>GET</td><td>OpenAPI 3.0 schema (no auth required)</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─────────────────────────── AUTHENTICATION ─────────────────────────────── -->
+
+<h2 id="authentication">2. Authentication <a class="anchor-link" href="#authentication">#</a></h2>
+<p>All API requests (except <code>/schema.json</code>) require authentication via an API token. The <code>partner_id</code> must also be included as a URL query parameter.</p>
+
+<h3>Sending Your Token</h3>
+<p>Include your token in one of these locations (checked in order):</p>
+<table>
+    <tr><th>Method</th><th>Example</th><th>Priority</th></tr>
+    <tr><td><strong>Authorization header</strong> (recommended)</td><td><code>Authorization: Bearer YOUR_TOKEN</code></td><td>1st</td></tr>
+    <tr><td><strong>X-API-Key header</strong></td><td><code>X-API-Key: YOUR_TOKEN</code></td><td>2nd</td></tr>
+    <tr><td><strong>Query parameter</strong></td><td><code>?token=YOUR_TOKEN</code></td><td>3rd</td></tr>
+    <tr><td><strong>JSON body</strong></td><td><code>{"token": "YOUR_TOKEN"}</code></td><td>4th</td></tr>
+</table>
+
+<h3>Example Request</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/course/list?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "params": {"limit": 10}}'</pre>
+</div>
+
+<div class="note">
+    <strong>Token Security:</strong> Tokens are hashed with PBKDF2-SHA512. The plain-text token is shown only once during generation. Keep it safe &mdash; it cannot be recovered.
+</div>
+
+<h3>Key Rotation</h3>
+<p>When a new token is generated, the old token remains valid for a <strong>48-hour grace period</strong>. This allows you to update your integration without downtime.</p>
+
+<hr class="section-divider">
+
+<!-- ─────────────────────────── RATE LIMITING ─────────────────────────────── -->
+
+<h2 id="rate-limiting">3. Rate Limiting <a class="anchor-link" href="#rate-limiting">#</a></h2>
+<p>Each partner has a configurable rate limit (default: <strong>60 requests per 60 seconds</strong>). When exceeded, the API returns:</p>
+<div class="pre-wrapper">
+<pre>{
+  <span class="key">"error"</span>: <span class="string">"rate_limit_exceeded"</span>,
+  <span class="key">"message"</span>: <span class="string">"Rate limit exceeded. Please wait before making more requests."</span>,
+  <span class="key">"retry_after"</span>: <span class="number">60</span>,
+  <span class="key">"limit"</span>: <span class="number">60</span>,
+  <span class="key">"window"</span>: <span class="number">60</span>
+}</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─────────────────────────── IDEMPOTENCY ─────────────────────────────── -->
+
+<h2 id="idempotency">4. Idempotency <a class="anchor-link" href="#idempotency">#</a></h2>
+<p>All write endpoints support the <code>X-Idempotency-Key</code> header. If you send the same key within 24 hours, the API returns the cached response instead of re-executing the operation.</p>
+<div class="pre-wrapper">
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/course/create?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "X-Idempotency-Key: unique-request-id-abc123" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "params": {"name": "My Course"}}'</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─────────────────────────── ERROR HANDLING ─────────────────────────────── -->
+
+<h2 id="error-handling">5. Error Handling <a class="anchor-link" href="#error-handling">#</a></h2>
+<p>All errors return a JSON object with <code>error</code> (machine-readable code) and <code>message</code> (human-readable description):</p>
+<div class="pre-wrapper">
+<pre>{
+  <span class="key">"error"</span>: <span class="string">"course_not_found"</span>,
+  <span class="key">"message"</span>: <span class="string">"No course found with the given ID owned by this partner."</span>
+}</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ COURSE ENDPOINTS ═══════════════════════════ -->
+
+<h2 id="course-create">6. Create Course <a class="anchor-link" href="#course-create">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/create?partner_id=ID</span></p>
+
+<h3>Request Fields</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-required">required</span></td><td>Course name</td></tr>
+    <tr><td><code>channel_type</code></td><td>string</td><td><span class="field-optional">optional</span></td><td><code>training</code> (default) or <code>documentation</code></td></tr>
+    <tr><td><code>description</code></td><td>string (HTML)</td><td><span class="field-optional">optional</span></td><td>Full HTML description</td></tr>
+    <tr><td><code>description_short</code></td><td>string (HTML)</td><td><span class="field-optional">optional</span></td><td>Short teaser description</td></tr>
+    <tr><td><code>description_html</code></td><td>string (HTML)</td><td><span class="field-optional">optional</span></td><td>Detailed HTML body</td></tr>
+    <tr><td><code>enroll</code></td><td>string</td><td><span class="field-optional">optional</span></td><td><code>public</code> (default) or <code>invite</code></td></tr>
+    <tr><td><code>visibility</code></td><td>string</td><td><span class="field-optional">optional</span></td><td><code>public</code> (default), <code>connected</code>, or <code>members</code></td></tr>
+    <tr><td><code>tag_ids</code></td><td>array of int</td><td><span class="field-optional">optional</span></td><td>Course tag IDs</td></tr>
+    <tr><td><code>is_published</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Publish immediately (default: false)</td></tr>
+</table>
+
+<h3>Example</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/course/create?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "name": "Introduction to Biology",
+      "channel_type": "training",
+      "description": "&lt;p&gt;A comprehensive biology course&lt;/p&gt;",
+      "enroll": "public",
+      "visibility": "public"
+    }
+  }'</pre>
+</div>
+
+<h3>Response</h3>
+<div class="pre-wrapper">
+<pre>{
+  <span class="key">"course_id"</span>: <span class="number">42</span>,
+  <span class="key">"name"</span>: <span class="string">"Introduction to Biology"</span>,
+  <span class="key">"channel_type"</span>: <span class="string">"training"</span>,
+  <span class="key">"is_published"</span>: <span class="number">false</span>,
+  <span class="key">"website_url"</span>: <span class="string">"/slides/introduction-to-biology-42"</span>,
+  <span class="key">"total_slides"</span>: <span class="number">0</span>,
+  ...
+}</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─── COURSE UPDATE ─── -->
+
+<h2 id="course-update">7. Update Course <a class="anchor-link" href="#course-update">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/update?partner_id=ID</span></p>
+
+<h3>Request Fields</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>course_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Course ID to update</td></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>New course name</td></tr>
+    <tr><td><code>channel_type</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>training / documentation</td></tr>
+    <tr><td><code>description</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Updated description</td></tr>
+    <tr><td><code>is_published</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Publish state</td></tr>
+    <tr><td><code>tag_ids</code></td><td>array of int</td><td><span class="field-optional">optional</span></td><td>Replace course tags</td></tr>
+</table>
+
+<h3>Response</h3>
+<div class="pre-wrapper">
+<pre>{ <span class="key">"course_id"</span>: <span class="number">42</span>, <span class="key">"updated"</span>: <span class="number">true</span> }</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─── COURSE LIST ─── -->
+
+<h2 id="course-list">8. List Courses <a class="anchor-link" href="#course-list">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/list?partner_id=ID</span></p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>limit</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Max results (default 50, max 200)</td></tr>
+    <tr><td><code>offset</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Pagination offset (default 0)</td></tr>
+</table>
+
+<h3>Response</h3>
+<div class="pre-wrapper">
+<pre>{
+  <span class="key">"courses"</span>: [ { <span class="key">"course_id"</span>: <span class="number">42</span>, <span class="key">"name"</span>: <span class="string">"..."</span>, ... } ],
+  <span class="key">"total"</span>: <span class="number">5</span>,
+  <span class="key">"limit"</span>: <span class="number">50</span>,
+  <span class="key">"offset"</span>: <span class="number">0</span>
+}</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─── COURSE GET ─── -->
+
+<h2 id="course-get">9. Get Course <a class="anchor-link" href="#course-get">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/get?partner_id=ID</span></p>
+<p>Returns full course detail including all slides.</p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>course_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── COURSE PUBLISH ─── -->
+
+<h2 id="course-publish">10. Publish / Unpublish Course <a class="anchor-link" href="#course-publish">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/publish?partner_id=ID</span></p>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/unpublish?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>course_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+<h3>Response</h3>
+<div class="pre-wrapper">
+<pre>{ <span class="key">"course_id"</span>: <span class="number">42</span>, <span class="key">"is_published"</span>: <span class="number">true</span> }</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─── COURSE DELETE ─── -->
+
+<h2 id="course-delete">11. Delete (Archive) Course <a class="anchor-link" href="#course-delete">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/course/delete?partner_id=ID</span></p>
+<p>Archives the course (sets <code>active=False</code>). Can be restored by an admin.</p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>course_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ SLIDE ENDPOINTS ═══════════════════════════ -->
+
+<h2 id="slide-create">12. Create Slide <a class="anchor-link" href="#slide-create">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/create?partner_id=ID</span></p>
+
+<h3>Request Fields</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>channel_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Course ID to add slide to</td></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-required">required</span></td><td>Slide/lesson name</td></tr>
+    <tr><td><code>slide_category</code></td><td>string</td><td><span class="field-required">required</span></td><td><code>article</code>, <code>video</code>, <code>document</code>, <code>infographic</code>, or <code>quiz</code></td></tr>
+    <tr><td><code>html_content</code></td><td>string (HTML)</td><td>for article</td><td>Rich HTML content</td></tr>
+    <tr><td><code>url</code></td><td>string</td><td>for video</td><td>YouTube or Vimeo URL</td></tr>
+    <tr><td><code>binary_content</code></td><td>string (base64)</td><td>for document</td><td>Base64-encoded PDF file</td></tr>
+    <tr><td><code>image</code></td><td>string (base64)</td><td>for infographic</td><td>Base64-encoded image (PNG, JPEG, etc.)</td></tr>
+    <tr><td><code>sequence</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Sort order (default 0)</td></tr>
+    <tr><td><code>is_published</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Publish immediately (default false)</td></tr>
+    <tr><td><code>is_preview</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Allow non-members to preview (default false)</td></tr>
+    <tr><td><code>completion_time</code></td><td>number</td><td><span class="field-optional">optional</span></td><td>Estimated time in hours (e.g. 0.25 = 15min)</td></tr>
+    <tr><td><code>tag_ids</code></td><td>array of int</td><td><span class="field-optional">optional</span></td><td>Slide tag IDs</td></tr>
+</table>
+
+<div class="note">
+    <strong>Quiz slides:</strong> Create the slide with <code>slide_category: "quiz"</code> first (no content needed), then use <code>/quiz/set_questions</code> to add questions.
+</div>
+
+<h3>Example &mdash; Article</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/slide/create?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "channel_id": 42,
+      "name": "Chapter 1: Cell Biology",
+      "slide_category": "article",
+      "html_content": "&lt;h2&gt;Cell Structure&lt;/h2&gt;&lt;p&gt;Cells are the basic...&lt;/p&gt;",
+      "sequence": 10
+    }
+  }'</pre>
+</div>
+
+<h3>Example &mdash; Video</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/slide/create?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "channel_id": 42,
+      "name": "Introduction Video",
+      "slide_category": "video",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "completion_time": 0.1
+    }
+  }'</pre>
+</div>
+
+<h3>Example &mdash; Document (PDF)</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/slide/create?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "channel_id": 42,
+      "name": "Study Guide PDF",
+      "slide_category": "document",
+      "binary_content": "JVBERi0xLjQK..."
+    }
+  }'</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE UPDATE ─── -->
+
+<h2 id="slide-update">13. Update Slide <a class="anchor-link" href="#slide-update">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/update?partner_id=ID</span></p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Slide ID to update</td></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>New name</td></tr>
+    <tr><td><code>html_content</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Updated HTML (articles)</td></tr>
+    <tr><td><code>url</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Updated video URL</td></tr>
+    <tr><td><code>binary_content</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Updated base64 PDF</td></tr>
+    <tr><td><code>image</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Updated base64 image</td></tr>
+    <tr><td><code>sequence</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>New sort order</td></tr>
+    <tr><td><code>is_published</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Publish state</td></tr>
+    <tr><td><code>is_preview</code></td><td>boolean</td><td><span class="field-optional">optional</span></td><td>Preview state</td></tr>
+    <tr><td><code>tag_ids</code></td><td>array of int</td><td><span class="field-optional">optional</span></td><td>Replace tags</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE LIST ─── -->
+
+<h2 id="slide-list">14. List Slides <a class="anchor-link" href="#slide-list">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/list?partner_id=ID</span></p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>channel_id</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Filter by course</td></tr>
+    <tr><td><code>limit</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Max results (default 50, max 200)</td></tr>
+    <tr><td><code>offset</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Pagination offset</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE GET ─── -->
+
+<h2 id="slide-get">15. Get Slide <a class="anchor-link" href="#slide-get">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/get?partner_id=ID</span></p>
+<p>Returns full slide detail including quiz questions and resources.</p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE PUBLISH ─── -->
+
+<h2 id="slide-publish">16. Publish / Unpublish Slide <a class="anchor-link" href="#slide-publish">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/publish?partner_id=ID</span></p>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/unpublish?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE DELETE ─── -->
+
+<h2 id="slide-delete">17. Delete (Archive) Slide <a class="anchor-link" href="#slide-delete">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/delete?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ─── SLIDE REORDER ─── -->
+
+<h2 id="slide-reorder">18. Reorder Slides <a class="anchor-link" href="#slide-reorder">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/slide/reorder?partner_id=ID</span></p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>channel_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Course ID</td></tr>
+    <tr><td><code>slides</code></td><td>array</td><td><span class="field-required">required</span></td><td>Array of <code>{"slide_id": int, "sequence": int}</code></td></tr>
+</table>
+
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/slide/reorder?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "channel_id": 42,
+      "slides": [
+        {"slide_id": 10, "sequence": 1},
+        {"slide_id": 11, "sequence": 2},
+        {"slide_id": 12, "sequence": 3}
+      ]
+    }
+  }'</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ CATEGORY ENDPOINTS ═══════════════════════════ -->
+
+<h2 id="category-endpoints">19. Category / Section Endpoints <a class="anchor-link" href="#category-endpoints">#</a></h2>
+<p>Categories are section headers within a course. They organize slides into logical groups.</p>
+
+<h3>Create Category</h3>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/category/create?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>channel_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Course ID</td></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-required">required</span></td><td>Section name (e.g. "Unit 1")</td></tr>
+    <tr><td><code>sequence</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Sort order</td></tr>
+</table>
+
+<h3>List Categories</h3>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/category/list?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>channel_id</code></td><td>integer</td><td><span class="field-optional">optional</span></td><td>Filter by course</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ QUIZ ENDPOINTS ═══════════════════════════ -->
+
+<h2 id="quiz-endpoints">20. Quiz Questions <a class="anchor-link" href="#quiz-endpoints">#</a></h2>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/quiz/set_questions?partner_id=ID</span></p>
+<p>Replaces all questions on a quiz slide. The slide must have <code>slide_category: "quiz"</code>.</p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Quiz slide ID</td></tr>
+    <tr><td><code>questions</code></td><td>array</td><td><span class="field-required">required</span></td><td>Array of question objects</td></tr>
+</table>
+
+<h4>Question Object</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>question</code></td><td>string</td><td>The question text</td></tr>
+    <tr><td><code>sequence</code></td><td>integer</td><td>Sort order</td></tr>
+    <tr><td><code>answers</code></td><td>array</td><td>Array of answer objects</td></tr>
+</table>
+
+<h4>Answer Object</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>text_value</code></td><td>string</td><td>Answer text</td></tr>
+    <tr><td><code>is_correct</code></td><td>boolean</td><td>Whether this is the correct answer</td></tr>
+    <tr><td><code>comment</code></td><td>string</td><td>Feedback shown after selection</td></tr>
+</table>
+
+<div class="warning">
+    <strong>Important:</strong> Each question must have at least one correct answer and one incorrect answer. The endpoint replaces all existing questions &mdash; it is idempotent.
+</div>
+
+<h3>Example</h3>
+<div class="pre-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>curl -X POST "https://uat.skydellmedical.com/elearning_api/v1/quiz/set_questions?partner_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "params": {
+      "slide_id": 55,
+      "questions": [
+        {
+          "question": "What is the powerhouse of the cell?",
+          "sequence": 1,
+          "answers": [
+            {"text_value": "Mitochondria", "is_correct": true, "comment": "Correct!"},
+            {"text_value": "Nucleus", "is_correct": false, "comment": "The nucleus contains DNA."},
+            {"text_value": "Ribosome", "is_correct": false, "comment": "Ribosomes make proteins."}
+          ]
+        }
+      ]
+    }
+  }'</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ RESOURCE ENDPOINTS ═══════════════════════════ -->
+
+<h2 id="resource-endpoints">21. Slide Resources <a class="anchor-link" href="#resource-endpoints">#</a></h2>
+<p>Attach downloadable files or external links to any slide.</p>
+
+<h3>Add Resource</h3>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/resource/add?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>slide_id</code></td><td>integer</td><td><span class="field-required">required</span></td><td>Slide to attach resource to</td></tr>
+    <tr><td><code>resource_type</code></td><td>string</td><td><span class="field-required">required</span></td><td><code>file</code> or <code>url</code></td></tr>
+    <tr><td><code>name</code></td><td>string</td><td><span class="field-optional">optional</span></td><td>Display name (auto-generated from filename/link if omitted)</td></tr>
+    <tr><td><code>data</code></td><td>string (base64)</td><td>for file</td><td>Base64-encoded file</td></tr>
+    <tr><td><code>file_name</code></td><td>string</td><td>for file</td><td>Original filename (e.g. "cheatsheet.pdf")</td></tr>
+    <tr><td><code>link</code></td><td>string</td><td>for url</td><td>External URL</td></tr>
+</table>
+
+<h3>Remove Resource</h3>
+<p><span class="endpoint-badge">POST</span> <span class="endpoint-url">/elearning_api/v1/resource/remove?partner_id=ID</span></p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th></tr>
+    <tr><td><code>resource_id</code></td><td>integer</td><td><span class="field-required">required</span></td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ SCHEMA ENDPOINT ═══════════════════════════ -->
+
+<h2 id="schema-endpoint">22. API Schema <a class="anchor-link" href="#schema-endpoint">#</a></h2>
+<p><span class="endpoint-badge" style="background:#0e5b9c;">GET</span> <span class="endpoint-url">/elearning_api/v1/schema.json</span></p>
+<p>Returns the full OpenAPI 3.0 specification. <strong>No authentication required.</strong></p>
+<div class="pre-wrapper">
+<pre>curl https://uat.skydellmedical.com/elearning_api/v1/schema.json</pre>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ API PLAYGROUND ═══════════════════════════ -->
+
+<h2 id="playground">23. API Playground <a class="anchor-link" href="#playground">#</a></h2>
+<p>Test eLearning API endpoints directly from your browser. Switch between sandbox and production environments.</p>
+
+<div class="playground">
+    <!-- Header -->
+    <div class="playground-header">
+        <div class="playground-header-left">
+            <h3><span class="live-dot"></span> API Playground</h3>
+            <div class="pg-health" id="pgHealth" title="Click to check server health" style="cursor:pointer;">
+                <span class="health-dot" id="pgHealthDot"></span>
+                <span id="pgHealthText">Checking...</span>
+            </div>
+        </div>
+        <div class="playground-header-right">
+            <span class="env-badge sandbox" id="pgEnvBadge"><span class="env-dot"></span> Sandbox</span>
+            <select class="env-select" id="pgEnv">
+                <option value="https://uat.skydellmedical.com">Sandbox (UAT)</option>
+                <option value="https://skydellmedical.com">Production</option>
+            </select>
+            <button class="btn-fullscreen" id="pgFullscreen" title="Toggle fullscreen (F11)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+            <button class="btn-fullscreen" id="pgShortcutsBtn" title="Keyboard shortcuts (?)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="10"/><line x1="10" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="14" y2="10"/><line x1="18" y1="10" x2="18" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="playground-tabs">
+        <div class="playground-tab active" data-tab="composer">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Composer
+        </div>
+        <div class="playground-tab" data-tab="history">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            History <span id="pgHistoryCount" style="font-size:10px;color:#a0aec0;"></span>
+        </div>
+        <div class="playground-tab" data-tab="bookmarks">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Bookmarks <span class="bookmark-count" id="pgBookmarkCount" style="display:none;"></span>
+        </div>
+    </div>
+
+    <!-- Tab Panels -->
+    <!-- Composer -->
+    <div class="playground-tab-panel active" id="tabComposer">
+        <div class="playground-body">
+            <!-- Request -->
+            <div class="playground-request">
+                <div class="playground-pane-header">Request</div>
+                <div class="playground-config">
+                    <div>
+                        <label>Endpoint</label>
+                        <div class="playground-endpoint-select">
+                            <select id="pgEndpoint">
+                                <optgroup label="Course Endpoints">
+                                    <option value="/elearning_api/v1/course/create">POST /elearning_api/v1/course/create</option>
+                                    <option value="/elearning_api/v1/course/update">POST /elearning_api/v1/course/update</option>
+                                    <option value="/elearning_api/v1/course/list" selected>POST /elearning_api/v1/course/list</option>
+                                    <option value="/elearning_api/v1/course/get">POST /elearning_api/v1/course/get</option>
+                                    <option value="/elearning_api/v1/course/publish">POST /elearning_api/v1/course/publish</option>
+                                    <option value="/elearning_api/v1/course/unpublish">POST /elearning_api/v1/course/unpublish</option>
+                                    <option value="/elearning_api/v1/course/delete">POST /elearning_api/v1/course/delete</option>
+                                </optgroup>
+                                <optgroup label="Slide Endpoints">
+                                    <option value="/elearning_api/v1/slide/create">POST /elearning_api/v1/slide/create</option>
+                                    <option value="/elearning_api/v1/slide/update">POST /elearning_api/v1/slide/update</option>
+                                    <option value="/elearning_api/v1/slide/list">POST /elearning_api/v1/slide/list</option>
+                                    <option value="/elearning_api/v1/slide/get">POST /elearning_api/v1/slide/get</option>
+                                    <option value="/elearning_api/v1/slide/publish">POST /elearning_api/v1/slide/publish</option>
+                                    <option value="/elearning_api/v1/slide/unpublish">POST /elearning_api/v1/slide/unpublish</option>
+                                    <option value="/elearning_api/v1/slide/delete">POST /elearning_api/v1/slide/delete</option>
+                                    <option value="/elearning_api/v1/slide/reorder">POST /elearning_api/v1/slide/reorder</option>
+                                </optgroup>
+                                <optgroup label="Category / Quiz / Resource">
+                                    <option value="/elearning_api/v1/category/create">POST /elearning_api/v1/category/create</option>
+                                    <option value="/elearning_api/v1/category/list">POST /elearning_api/v1/category/list</option>
+                                    <option value="/elearning_api/v1/quiz/set_questions">POST /elearning_api/v1/quiz/set_questions</option>
+                                    <option value="/elearning_api/v1/resource/add">POST /elearning_api/v1/resource/add</option>
+                                    <option value="/elearning_api/v1/resource/remove">POST /elearning_api/v1/resource/remove</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="playground-row">
+                        <div>
+                            <label>Partner ID</label>
+                            <div class="input-with-icon">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" id="pgPartnerId" placeholder="e.g. 123">
+                            </div>
+                        </div>
+                        <div>
+                            <label>API Token</label>
+                            <div class="input-with-icon">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                <input type="password" id="pgToken" placeholder="Bearer token">
+                                <button class="toggle-visibility" id="pgToggleToken" type="button">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Snippets -->
+                <div class="playground-snippets">
+                    <button class="snippet-btn" data-snippet='{"name":"My Course"}'>+ name</button>
+                    <button class="snippet-btn" data-snippet='{"channel_id":1}'>+ channel_id</button>
+                    <button class="snippet-btn" data-snippet='{"course_id":1}'>+ course_id</button>
+                    <button class="snippet-btn" data-snippet='{"slide_id":1}'>+ slide_id</button>
+                    <button class="snippet-btn" data-snippet='{"slide_category":"article"}'>+ category</button>
+                    <button class="snippet-btn" data-snippet='{"html_content":"<h2>Hello</h2><p>Content here</p>"}'>+ html</button>
+                    <button class="snippet-btn" data-snippet='{"limit":20,"offset":0}'>+ pagination</button>
+                    <button class="snippet-btn" data-snippet='{"is_published":true}'>+ publish</button>
+                </div>
+                <!-- Editor -->
+                <div class="playground-editor-toolbar">
+                    <span>JSON Body</span>
+                    <div class="toolbar-actions">
+                        <button id="pgFormat" title="Ctrl+Shift+F">Format</button>
+                        <button id="pgMinify" title="Ctrl+Shift+M">Minify</button>
+                    </div>
+                </div>
+                <div class="playground-editor has-lines">
+                    <div class="line-numbers" id="pgLineNumbers"><span>1</span></div>
+                    <textarea id="pgPayload" spellcheck="false">{
+    "limit": 20,
+    "offset": 0
+}</textarea>
+                </div>
+                <!-- Actions -->
+                <div class="playground-actions">
+                    <button class="btn-send" id="pgSend">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                        Send Request
+                    </button>
+                    <button class="btn-clear" id="pgCopyCurl" title="Copy as cURL command">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        cURL
+                    </button>
+                    <button class="btn-clear" id="pgCopyResponse" style="display:none;">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        Copy Response
+                    </button>
+                    <button class="btn-clear" id="pgClear">Clear</button>
+                    <div class="playground-timer" id="pgTimer"></div>
+                </div>
+            </div>
+
+            <!-- Response -->
+            <div class="playground-response">
+                <div class="playground-pane-header">
+                    Response
+                    <span class="status" id="pgStatus"></span>
+                </div>
+                <div class="playground-response-search" id="pgSearchBar" style="display:none;">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="pgSearchInput" placeholder="Search response...">
+                    <span class="search-count" id="pgSearchCount"></span>
+                </div>
+                <div class="pg-image-preview" id="pgImagePreview" style="display:none;">
+                    <img id="pgPreviewImg" src="" alt="Preview">
+                    <div class="img-label" id="pgPreviewLabel"></div>
+                </div>
+                <div class="playground-response-body" id="pgResponseBody">
+                    <div class="empty-state" id="pgEmptyState">
+                        <svg viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                        Send a request to see the response
+                        <div class="empty-hint">Ctrl+Enter to send &nbsp;|&nbsp; Tab to indent &nbsp;|&nbsp; ? for shortcuts</div>
+                    </div>
+                </div>
+                <div class="playground-response-meta" id="pgResponseMeta" style="display:none;">
+                    <div class="meta-item"><span class="meta-label">Status</span> <span id="pgMetaStatus"></span></div>
+                    <div class="meta-item"><span class="meta-label">Time</span> <span id="pgMetaTime"></span></div>
+                    <div class="meta-item"><span class="meta-label">Size</span> <span id="pgMetaSize"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History -->
+    <div class="playground-tab-panel" id="tabHistory">
+        <div class="playground-history" id="pgHistoryList">
+            <div class="playground-history-empty">No requests yet. Send a request to see history.</div>
+        </div>
+    </div>
+
+    <!-- Bookmarks -->
+    <div class="playground-tab-panel" id="tabBookmarks">
+        <div class="playground-bookmark-add">
+            <input type="text" id="pgBookmarkName" placeholder="Bookmark name...">
+            <button id="pgBookmarkSave">Save Current</button>
+        </div>
+        <div class="playground-bookmarks" id="pgBookmarkList">
+            <div class="playground-bookmark-empty">No bookmarks saved. Configure a request and click "Save Current" above.</div>
+        </div>
+    </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div class="pg-shortcuts-overlay" id="pgShortcutsOverlay">
+    <div class="pg-shortcuts-modal">
+        <h4>Keyboard Shortcuts</h4>
+        <div class="shortcut-row"><span>Send Request</span><div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Enter</kbd></div></div>
+        <div class="shortcut-row"><span>Format JSON</span><div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></div></div>
+        <div class="shortcut-row"><span>Minify JSON</span><div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>M</kbd></div></div>
+        <div class="shortcut-row"><span>Search Response</span><div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>F</kbd></div></div>
+        <div class="shortcut-row"><span>Toggle Fullscreen</span><div class="shortcut-keys"><kbd>F11</kbd></div></div>
+        <div class="shortcut-row"><span>Save Bookmark</span><div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>D</kbd></div></div>
+        <div class="shortcut-row"><span>Show Shortcuts</span><div class="shortcut-keys"><kbd>?</kbd></div></div>
+        <button class="shortcut-close" id="pgShortcutsClose">Close</button>
+    </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ ERROR CODES ═══════════════════════════ -->
+
+<h2 id="error-codes">24. Error Codes Reference <a class="anchor-link" href="#error-codes">#</a></h2>
+<table>
+    <tr><th>Error Code</th><th>Description</th></tr>
+    <tr><td><code>invalid_token</code></td><td>Authentication failed. Token is invalid or API is inactive.</td></tr>
+    <tr><td><code>partner_mismatch</code></td><td>The partner_id does not match the authenticated partner.</td></tr>
+    <tr><td><code>missing_partner_id</code></td><td>The partner_id query parameter is required.</td></tr>
+    <tr><td><code>invalid_partner_id</code></td><td>The partner_id must be a valid integer.</td></tr>
+    <tr><td><code>rate_limit_exceeded</code></td><td>Too many requests. Wait and retry.</td></tr>
+    <tr><td><code>ip_not_allowed</code></td><td>Request IP is not in the allowlist.</td></tr>
+    <tr><td><code>missing_course_name</code></td><td>The name field is required to create a course.</td></tr>
+    <tr><td><code>course_not_found</code></td><td>No course found with the given ID owned by this partner.</td></tr>
+    <tr><td><code>missing_slide_name</code></td><td>The name field is required to create a slide.</td></tr>
+    <tr><td><code>missing_channel_id</code></td><td>The channel_id field is required.</td></tr>
+    <tr><td><code>missing_slide_category</code></td><td>The slide_category field is required.</td></tr>
+    <tr><td><code>invalid_slide_category</code></td><td>Invalid slide_category value.</td></tr>
+    <tr><td><code>missing_content</code></td><td>Content is required for this slide category.</td></tr>
+    <tr><td><code>slide_not_found</code></td><td>No slide found with the given ID owned by this partner.</td></tr>
+    <tr><td><code>invalid_image</code></td><td>Invalid base64-encoded image data.</td></tr>
+    <tr><td><code>invalid_document</code></td><td>Invalid base64-encoded PDF data.</td></tr>
+    <tr><td><code>slide_not_quiz</code></td><td>The slide must be a quiz to set questions.</td></tr>
+    <tr><td><code>quiz_invalid_questions</code></td><td>Each question needs at least 1 correct and 1 incorrect answer.</td></tr>
+    <tr><td><code>invalid_resource_type</code></td><td>resource_type must be "file" or "url".</td></tr>
+    <tr><td><code>resource_not_found</code></td><td>No resource found on a slide owned by this partner.</td></tr>
+    <tr><td><code>internal_error</code></td><td>Unexpected server error.</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════ CONTENT TYPES ═══════════════════════════ -->
+
+<h2 id="content-types">25. Content Types Reference <a class="anchor-link" href="#content-types">#</a></h2>
+<table>
+    <tr><th>slide_category</th><th>Content Field</th><th>How It Renders</th></tr>
+    <tr><td><code>article</code></td><td><code>html_content</code> (HTML string)</td><td>Rich text rendered directly on the page</td></tr>
+    <tr><td><code>video</code></td><td><code>url</code> (YouTube/Vimeo URL)</td><td>Embedded video player iframe</td></tr>
+    <tr><td><code>document</code></td><td><code>binary_content</code> (base64 PDF)</td><td>PDF viewer (PDF.js)</td></tr>
+    <tr><td><code>infographic</code></td><td><code>image</code> (base64 PNG/JPEG)</td><td>Full-size image display</td></tr>
+    <tr><td><code>quiz</code></td><td>None (use <code>/quiz/set_questions</code>)</td><td>Interactive quiz form</td></tr>
+</table>
+
+<!-- ── Footer ── -->
+<div class="footer">
+    <div class="footer-links">
+        <a href="#overview">Overview</a>
+        <a href="#authentication">Authentication</a>
+        <a href="#course-create">Create Course</a>
+        <a href="#slide-create">Create Slide</a>
+        <a href="#course-list">List Courses</a>
+        <a href="#quiz-endpoints">Quiz</a>
+        <a href="#playground">Playground</a>
+        <a href="#error-codes">Error Codes</a>
+    </div>
+    <p style="color: #0e5b9c; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Skydell Medical</p>
+    <p style="color: #718096; font-size: 11px; margin-bottom: 0;">The Professional Platform for Regenerative Medicine</p>
+    <p style="color: #a0aec0; font-size: 11px; margin-top: 8px;">&copy; 2026 Skydell Medical. All rights reserved. This document is confidential.</p>
+    <p style="color: #a0aec0; font-size: 10px; margin-top: 10px;">Designed &amp; Developed by <a href="https://www.outsetx.com" target="_blank" style="color: #0e5b9c; text-decoration: none; font-weight: 600;">OutsetX</a></p>
+</div>
+
+</div><!-- .content -->
+</div><!-- .main -->
+
+<!-- Back to Top -->
+<button class="back-to-top" id="backToTop" title="Back to top">&#8593;</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ══════════════════════════════════════════════
+       1. COPY BUTTONS
+       ══════════════════════════════════════════════ */
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var pre = btn.parentElement.querySelector('pre');
+            navigator.clipboard.writeText(pre.textContent).then(function () {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+            });
+        });
+    });
+
+    /* ══════════════════════════════════════════════
+       2. SCROLL PROGRESS BAR
+       ══════════════════════════════════════════════ */
+    var progressFill = document.getElementById('progressBar');
+    function updateProgress() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressFill.style.width = pct + '%';
+    }
+
+    /* ══════════════════════════════════════════════
+       3. SIDEBAR ACTIVE SECTION
+       ══════════════════════════════════════════════ */
+    var sidebarLinks = document.querySelectorAll('.sidebar-section a[href^="#"]');
+    var sections = [];
+    sidebarLinks.forEach(function (link) {
+        var id = link.getAttribute('href').substring(1);
+        var el = document.getElementById(id);
+        if (el) sections.push({ id: id, el: el, link: link });
+    });
+
+    function updateActive() {
+        var scrollPos = window.scrollY + 80;
+        var current = sections[0];
+        for (var i = 0; i < sections.length; i++) {
+            if (sections[i].el.offsetTop <= scrollPos) current = sections[i];
+        }
+        sidebarLinks.forEach(function (l) { l.classList.remove('active'); });
+        if (current) current.link.classList.add('active');
+    }
+
+    window.addEventListener('scroll', function () {
+        updateActive();
+        updateProgress();
+    });
+    updateActive();
+    updateProgress();
+
+    /* ══════════════════════════════════════════════
+       4. BACK TO TOP
+       ══════════════════════════════════════════════ */
+    var backBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', function () {
+        backBtn.classList.toggle('visible', window.scrollY > 400);
+    });
+    backBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ══════════════════════════════════════════════
+       5. DARK MODE TOGGLE
+       ══════════════════════════════════════════════ */
+    var themeBtn = document.getElementById('themeToggle');
+    var moonPath = 'M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z';
+    var isDark = localStorage.getItem('elearning-api-theme') === 'dark';
+
+    function applyTheme(dark) {
+        document.body.classList.toggle('dark', dark);
+        localStorage.setItem('elearning-api-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(isDark);
+    themeBtn.addEventListener('click', function () {
+        isDark = !isDark;
+        applyTheme(isDark);
+    });
+
+    /* ══════════════════════════════════════════════
+       6. SIDEBAR SEARCH
+       ══════════════════════════════════════════════ */
+    var searchInput = document.getElementById('sidebarSearch');
+    var noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', function () {
+        var q = this.value.toLowerCase().trim();
+        var anyVisible = false;
+        sidebarLinks.forEach(function (link) {
+            var text = link.textContent.toLowerCase();
+            var match = !q || text.indexOf(q) !== -1;
+            link.style.display = match ? '' : 'none';
+            if (match) anyVisible = true;
+        });
+        noResults.style.display = anyVisible ? 'none' : 'block';
+    });
+
+    /* ══════════════════════════════════════════════
+       7. MOBILE/TABLET SIDEBAR TOGGLE
+       ══════════════════════════════════════════════ */
+    var menuBtn = document.getElementById('menuToggle');
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+        menuBtn.classList.remove('open');
+        overlay.style.display = 'none';
+    }
+    menuBtn.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+        menuBtn.classList.toggle('open');
+        overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+    });
+    overlay.addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeSidebar);
+    });
+
+    /* ══════════════════════════════════════════════
+       8. KEYBOARD SHORTCUT: / focuses search
+       ══════════════════════════════════════════════ */
+    document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            searchInput.focus();
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('open');
+                overlay.style.display = 'block';
+                menuBtn.classList.add('open');
+            }
+        }
+        if (e.key === 'Escape') {
+            searchInput.blur();
+            closeSidebar();
+        }
+    });
+
+    /* ══════════════════════════════════════════════
+       9. API PLAYGROUND
+       ══════════════════════════════════════════════ */
+    var pgEnv = document.getElementById('pgEnv');
+    var pgEnvBadge = document.getElementById('pgEnvBadge');
+    var pgEndpoint = document.getElementById('pgEndpoint');
+    var pgPartnerId = document.getElementById('pgPartnerId');
+    var pgToken = document.getElementById('pgToken');
+    var pgPayload = document.getElementById('pgPayload');
+    var pgSendBtn = document.getElementById('pgSend');
+    var pgClearBtn = document.getElementById('pgClear');
+    var pgTimer = document.getElementById('pgTimer');
+    var pgStatus = document.getElementById('pgStatus');
+    var pgResponseBody = document.getElementById('pgResponseBody');
+    var pgEmptyState = document.getElementById('pgEmptyState');
+    var pgResponseMeta = document.getElementById('pgResponseMeta');
+    var pgMetaStatus = document.getElementById('pgMetaStatus');
+    var pgMetaTime = document.getElementById('pgMetaTime');
+    var pgMetaSize = document.getElementById('pgMetaSize');
+    var pgLineNumbers = document.getElementById('pgLineNumbers');
+    var pgCopyResponse = document.getElementById('pgCopyResponse');
+    var pgHistoryList = document.getElementById('pgHistoryList');
+    var pgHistoryCount = document.getElementById('pgHistoryCount');
+    var pgSearchBar = document.getElementById('pgSearchBar');
+    var pgSearchInput = document.getElementById('pgSearchInput');
+    var pgSearchCount = document.getElementById('pgSearchCount');
+    var pgImagePreview = document.getElementById('pgImagePreview');
+    var pgPreviewImg = document.getElementById('pgPreviewImg');
+    var pgPreviewLabel = document.getElementById('pgPreviewLabel');
+    var lastResponseJSON = '';
+    var requestHistory = [];
+    var liveTimerInterval = null;
+
+    /* Environment badge */
+    pgEnv.addEventListener('change', function () {
+        var isSandbox = pgEnv.value.indexOf('uat') !== -1;
+        pgEnvBadge.className = 'env-badge ' + (isSandbox ? 'sandbox' : 'production');
+        pgEnvBadge.innerHTML = '<span class="env-dot"></span> ' + (isSandbox ? 'Sandbox' : 'Production');
+    });
+
+    /* Tabs */
+    document.querySelectorAll('.playground-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('.playground-tab').forEach(function (t) { t.classList.remove('active'); });
+            document.querySelectorAll('.playground-tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            tab.classList.add('active');
+            document.getElementById('tab' + tab.dataset.tab.charAt(0).toUpperCase() + tab.dataset.tab.slice(1)).classList.add('active');
+        });
+    });
+
+    /* Toggle token visibility */
+    document.getElementById('pgToggleToken').addEventListener('click', function () {
+        pgToken.type = pgToken.type === 'password' ? 'text' : 'password';
+    });
+
+    /* Line numbers */
+    function updateLineNumbers() {
+        var lines = pgPayload.value.split('\n').length;
+        var html = '';
+        for (var i = 1; i <= lines; i++) html += '<span>' + i + '</span>';
+        pgLineNumbers.innerHTML = html;
+    }
+    pgPayload.addEventListener('input', updateLineNumbers);
+    pgPayload.addEventListener('scroll', function () { pgLineNumbers.scrollTop = pgPayload.scrollTop; });
+    updateLineNumbers();
+
+    /* Format / Minify */
+    document.getElementById('pgFormat').addEventListener('click', function () {
+        try { pgPayload.value = JSON.stringify(JSON.parse(pgPayload.value), null, 4); updateLineNumbers(); } catch (e) {}
+    });
+    document.getElementById('pgMinify').addEventListener('click', function () {
+        try { pgPayload.value = JSON.stringify(JSON.parse(pgPayload.value)); updateLineNumbers(); } catch (e) {}
+    });
+
+    /* Sample payloads per endpoint */
+    var samplePayloads = {
+        '/elearning_api/v1/course/create': '{\n    "name": "My Course",\n    "description": "Course description",\n    "channel_type": "training",\n    "enroll": "public",\n    "visibility": "connected"\n}',
+        '/elearning_api/v1/course/update': '{\n    "course_id": 1,\n    "name": "Updated Course Name",\n    "description": "Updated description"\n}',
+        '/elearning_api/v1/course/list': '{\n    "limit": 20,\n    "offset": 0\n}',
+        '/elearning_api/v1/course/get': '{\n    "course_id": 1\n}',
+        '/elearning_api/v1/course/publish': '{\n    "course_id": 1\n}',
+        '/elearning_api/v1/course/unpublish': '{\n    "course_id": 1\n}',
+        '/elearning_api/v1/course/delete': '{\n    "course_id": 1\n}',
+        '/elearning_api/v1/slide/create': '{\n    "channel_id": 1,\n    "name": "Introduction Lesson",\n    "slide_category": "article",\n    "html_content": "<h2>Welcome</h2><p>This is the first lesson.</p>"\n}',
+        '/elearning_api/v1/slide/update': '{\n    "slide_id": 1,\n    "name": "Updated Slide Name"\n}',
+        '/elearning_api/v1/slide/list': '{\n    "channel_id": 1,\n    "limit": 20,\n    "offset": 0\n}',
+        '/elearning_api/v1/slide/get': '{\n    "slide_id": 1\n}',
+        '/elearning_api/v1/slide/publish': '{\n    "slide_id": 1\n}',
+        '/elearning_api/v1/slide/unpublish': '{\n    "slide_id": 1\n}',
+        '/elearning_api/v1/slide/delete': '{\n    "slide_id": 1\n}',
+        '/elearning_api/v1/slide/reorder': '{\n    "channel_id": 1,\n    "slides": [\n        {"slide_id": 10, "sequence": 1},\n        {"slide_id": 11, "sequence": 2},\n        {"slide_id": 12, "sequence": 3}\n    ]\n}',
+        '/elearning_api/v1/category/create': '{\n    "channel_id": 1,\n    "name": "Module 1: Basics",\n    "sequence": 1\n}',
+        '/elearning_api/v1/category/list': '{\n    "channel_id": 1\n}',
+        '/elearning_api/v1/quiz/set_questions': '{\n    "slide_id": 1,\n    "questions": [\n        {\n            "question": "What is the powerhouse of the cell?",\n            "sequence": 1,\n            "answers": [\n                {"text_value": "Mitochondria", "is_correct": true, "comment": "Correct!"},\n                {"text_value": "Nucleus", "is_correct": false, "comment": "Nucleus contains DNA."}\n            ]\n        }\n    ]\n}',
+        '/elearning_api/v1/resource/add': '{\n    "slide_id": 1,\n    "resource_type": "url",\n    "name": "Reference Material",\n    "link": "https://example.com/resource"\n}',
+        '/elearning_api/v1/resource/remove': '{\n    "resource_id": 1\n}'
+    };
+
+    pgEndpoint.addEventListener('change', function () {
+        pgPayload.value = samplePayloads[pgEndpoint.value] || '{}';
+        updateLineNumbers();
+    });
+
+    /* Ctrl+Enter to send, Tab for indent */
+    pgPayload.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            var start = this.selectionStart;
+            this.value = this.value.substring(0, start) + '    ' + this.value.substring(this.selectionEnd);
+            this.selectionStart = this.selectionEnd = start + 4;
+            updateLineNumbers();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            pgSendBtn.click();
+        }
+    });
+
+    /* JSON syntax highlighting */
+    function highlightJSON(str) {
+        return str
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"([^"]+)"(\s*:)/g, '<span class="key">"$1"</span>$2')
+            .replace(/:\s*"([^"]*)"/g, ': <span class="string">"$1"</span>')
+            .replace(/:\s*(\d+\.?\d*)/g, ': <span class="number">$1</span>')
+            .replace(/:\s*(true|false|null)/g, ': <span class="number">$1</span>');
+    }
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    /* Live timer */
+    function startLiveTimer() {
+        var startMs = performance.now();
+        pgTimer.innerHTML = '<span class="pg-live-timer" id="pgLiveTimerValue">0.0s</span>';
+        var timerSpan = document.getElementById('pgLiveTimerValue');
+        liveTimerInterval = setInterval(function () {
+            timerSpan.textContent = ((performance.now() - startMs) / 1000).toFixed(1) + 's';
+        }, 100);
+    }
+    function stopLiveTimer() {
+        if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; }
+    }
+
+    /* Detect and show base64 image in response */
+    function detectAndShowImage(data) {
+        pgImagePreview.style.display = 'none';
+        if (!data || typeof data !== 'object') return;
+        var imageFields = ['image_1920', 'image_1024', 'image_512', 'image_256', 'image_128', 'image'];
+        function findImage(obj, prefix) {
+            if (!obj || typeof obj !== 'object') return null;
+            for (var i = 0; i < imageFields.length; i++) {
+                var val = obj[imageFields[i]];
+                if (val && typeof val === 'string' && val.length > 100) {
+                    return { field: (prefix ? prefix + '.' : '') + imageFields[i], data: val };
+                }
+            }
+            return null;
+        }
+        var imgResult = findImage(data, '');
+        if (imgResult) {
+            var src = imgResult.data;
+            if (!src.startsWith('data:')) src = 'data:image/png;base64,' + src;
+            pgPreviewImg.src = src;
+            pgPreviewLabel.textContent = imgResult.field;
+            pgImagePreview.style.display = '';
+        }
+    }
+
+    /* Show response */
+    function showResponse(data, status, time, rawSize) {
+        stopLiveTimer();
+        pgEmptyState.style.display = 'none';
+        pgTimer.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ' + time + 'ms';
+        pgSearchBar.style.display = '';
+        detectAndShowImage(data);
+
+        var jsonStr;
+        try { jsonStr = JSON.stringify(data, null, 4); } catch (e) { jsonStr = String(data); }
+        lastResponseJSON = jsonStr;
+
+        var statusClass = status >= 200 && status < 300 ? 's200' : status >= 400 ? 's400' : 'serr';
+        pgStatus.className = 'status ' + statusClass;
+        pgStatus.innerHTML = '<span class="status-dot"></span> ' + status;
+
+        var oldPre = pgResponseBody.querySelector('pre');
+        if (oldPre) oldPre.remove();
+        var pre = document.createElement('pre');
+        pre.innerHTML = highlightJSON(jsonStr);
+        pgResponseBody.appendChild(pre);
+
+        pgResponseMeta.style.display = '';
+        pgMetaStatus.textContent = status;
+        pgMetaStatus.style.color = statusClass === 's200' ? '#3eb893' : '#e53e3e';
+        pgMetaTime.textContent = time + 'ms';
+        pgMetaSize.textContent = formatBytes(rawSize || jsonStr.length);
+        pgCopyResponse.style.display = '';
+
+        addToHistory(pgEndpoint.value, status, time, pgPayload.value, jsonStr);
+    }
+
+    function showError(msg) {
+        stopLiveTimer();
+        pgEmptyState.style.display = 'none';
+        pgStatus.innerHTML = '<span class="status-dot"></span> Error';
+        pgStatus.className = 'status serr';
+        pgTimer.textContent = '';
+        pgResponseMeta.style.display = 'none';
+        pgCopyResponse.style.display = 'none';
+        pgSearchBar.style.display = 'none';
+        pgImagePreview.style.display = 'none';
+
+        var oldPre = pgResponseBody.querySelector('pre');
+        if (oldPre) oldPre.remove();
+        var pre = document.createElement('pre');
+        pre.style.color = '#e53e3e';
+        pre.style.padding = '20px';
+        pre.textContent = msg;
+        pgResponseBody.appendChild(pre);
+    }
+
+    /* History */
+    function addToHistory(endpoint, status, time, reqBody, resBody) {
+        requestHistory.unshift({ endpoint: endpoint, status: status, time: time, request: reqBody, response: resBody, ts: new Date() });
+        if (requestHistory.length > 20) requestHistory.pop();
+        renderHistory();
+    }
+
+    function renderHistory() {
+        pgHistoryCount.textContent = requestHistory.length || '';
+        if (!requestHistory.length) {
+            pgHistoryList.innerHTML = '<div class="playground-history-empty">No requests yet. Send a request to see history.</div>';
+            return;
+        }
+        var html = '';
+        requestHistory.forEach(function (item, idx) {
+            var isOk = item.status >= 200 && item.status < 300;
+            var timeStr = item.ts.toLocaleTimeString();
+            html += '<div class="playground-history-item" data-idx="' + idx + '">' +
+                '<span class="hist-method">POST</span>' +
+                '<span class="hist-endpoint">' + item.endpoint + '</span>' +
+                '<span class="hist-status ' + (isOk ? 'ok' : 'err') + '">' + item.status + '</span>' +
+                '<span class="hist-time">' + item.time + 'ms</span>' +
+                '<span class="hist-time">' + timeStr + '</span>' +
+                '</div>';
+        });
+        pgHistoryList.innerHTML = html;
+        pgHistoryList.querySelectorAll('.playground-history-item').forEach(function (el) {
+            el.addEventListener('click', function () {
+                var item = requestHistory[parseInt(el.dataset.idx)];
+                pgEndpoint.value = item.endpoint;
+                pgPayload.value = item.request;
+                updateLineNumbers();
+                document.querySelector('.playground-tab[data-tab="composer"]').click();
+                try {
+                    var data = JSON.parse(item.response);
+                    showResponse(data, item.status, item.time, item.response.length);
+                } catch (e) {}
+            });
+        });
+    }
+
+    /* Send request */
+    pgSendBtn.addEventListener('click', function () {
+        var partnerId = pgPartnerId.value.trim();
+        var token = pgToken.value.trim();
+
+        if (!partnerId) { showError('Partner ID is required.\n\nEnter your partner_id in the field above.'); return; }
+        if (!token) { showError('API Token is required.\n\nEnter your Bearer token or API key in the field above.'); return; }
+
+        var payload;
+        try { payload = JSON.parse(pgPayload.value); }
+        catch (e) { showError('Invalid JSON payload:\n\n' + e.message + '\n\nClick "Format" to auto-fix formatting issues.'); return; }
+
+        var baseUrl = pgEnv.value;
+        var endpoint = pgEndpoint.value;
+        var url = baseUrl + endpoint + '?partner_id=' + encodeURIComponent(partnerId);
+
+        var body = { jsonrpc: '2.0', method: 'call', params: payload };
+
+        pgSendBtn.disabled = true;
+        pgSendBtn.classList.add('loading');
+        pgSendBtn.innerHTML = '<span class="spinner"></span> Sending...';
+        pgStatus.textContent = '';
+        pgResponseMeta.style.display = 'none';
+        pgSearchBar.style.display = 'none';
+        pgImagePreview.style.display = 'none';
+        startLiveTimer();
+
+        var startTime = performance.now();
+
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body)
+        })
+        .then(function (res) {
+            var elapsed = Math.round(performance.now() - startTime);
+            return res.text().then(function (rawText) {
+                var rawSize = rawText.length;
+                try {
+                    var data = JSON.parse(rawText);
+                    var result = data.result || data.error || data;
+                    var httpStatus = res.status;
+                    if (result && result.error) httpStatus = 400;
+                    if (result && result.error_code) httpStatus = 400;
+                    showResponse(result, httpStatus, elapsed, rawSize);
+                } catch (e) {
+                    showError('Could not parse response as JSON:\n\n' + rawText.substring(0, 500));
+                }
+            });
+        })
+        .catch(function (err) {
+            var elapsed = Math.round(performance.now() - startTime);
+            pgTimer.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ' + elapsed + 'ms';
+            if (err.message && err.message.indexOf('Failed to fetch') !== -1) {
+                showError('Network error \u2014 could not reach the server.\n\nThis is usually caused by CORS (browser security policy)\nblocking cross-origin requests.\n\nSolutions:\n  1. Click "cURL" to copy the command and run in terminal\n  2. Use Postman to send the request\n  3. Ensure the API has cors="*" enabled');
+            } else {
+                showError('Request failed:\n' + err.message);
+            }
+            addToHistory(pgEndpoint.value, 'ERR', elapsed, pgPayload.value, err.message);
+        })
+        .finally(function () {
+            stopLiveTimer();
+            pgSendBtn.disabled = false;
+            pgSendBtn.classList.remove('loading');
+            pgSendBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg> Send Request';
+        });
+    });
+
+    /* Copy as cURL */
+    var pgCopyCurl = document.getElementById('pgCopyCurl');
+    pgCopyCurl.addEventListener('click', function () {
+        var partnerId = pgPartnerId.value.trim() || 'YOUR_PARTNER_ID';
+        var token = pgToken.value.trim() || 'YOUR_TOKEN';
+        var payload;
+        try { payload = JSON.parse(pgPayload.value); } catch (e) { payload = {}; }
+
+        var body = JSON.stringify({ jsonrpc: '2.0', method: 'call', params: payload });
+        var url = pgEnv.value + pgEndpoint.value + '?partner_id=' + partnerId;
+
+        var curl = 'curl -X POST "' + url + '" \\\n' +
+            '  -H "Content-Type: application/json" \\\n' +
+            '  -H "Authorization: Bearer ' + token + '" \\\n' +
+            "  -d '" + body + "'";
+
+        navigator.clipboard.writeText(curl).then(function () {
+            var origHTML = pgCopyCurl.innerHTML;
+            pgCopyCurl.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#3eb893" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+            pgCopyCurl.style.borderColor = '#3eb893';
+            pgCopyCurl.style.color = '#3eb893';
+            setTimeout(function () {
+                pgCopyCurl.innerHTML = origHTML;
+                pgCopyCurl.style.borderColor = '';
+                pgCopyCurl.style.color = '';
+            }, 2000);
+        });
+    });
+
+    /* Copy response */
+    pgCopyResponse.addEventListener('click', function () {
+        if (!lastResponseJSON) return;
+        navigator.clipboard.writeText(lastResponseJSON).then(function () {
+            var origHTML = pgCopyResponse.innerHTML;
+            pgCopyResponse.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#3eb893" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+            pgCopyResponse.style.borderColor = '#3eb893';
+            pgCopyResponse.style.color = '#3eb893';
+            setTimeout(function () {
+                pgCopyResponse.innerHTML = origHTML;
+                pgCopyResponse.style.borderColor = '';
+                pgCopyResponse.style.color = '';
+            }, 2000);
+        });
+    });
+
+    /* ══════════════════════════════════════════════
+       10. SNIPPETS
+       ══════════════════════════════════════════════ */
+    document.querySelectorAll('.snippet-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var snippet = btn.dataset.snippet;
+            try {
+                var current = JSON.parse(pgPayload.value);
+                var snippetObj = JSON.parse(snippet);
+                Object.keys(snippetObj).forEach(function (key) { current[key] = snippetObj[key]; });
+                pgPayload.value = JSON.stringify(current, null, 4);
+            } catch (e) {
+                pgPayload.value = JSON.stringify(JSON.parse(snippet), null, 4);
+            }
+            updateLineNumbers();
+        });
+    });
+
+    /* ══════════════════════════════════════════════
+       11. BOOKMARKS (localStorage)
+       ══════════════════════════════════════════════ */
+    var BOOKMARK_KEY = 'elearningPgBookmarks';
+    var pgBookmarkList = document.getElementById('pgBookmarkList');
+    var pgBookmarkCount = document.getElementById('pgBookmarkCount');
+    var pgBookmarkName = document.getElementById('pgBookmarkName');
+    var pgBookmarkSave = document.getElementById('pgBookmarkSave');
+
+    function loadBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY)) || []; } catch (e) { return []; }
+    }
+    function saveBookmarks(bm) { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bm)); }
+
+    function renderBookmarks() {
+        var bookmarks = loadBookmarks();
+        pgBookmarkCount.textContent = bookmarks.length;
+        pgBookmarkCount.style.display = bookmarks.length ? '' : 'none';
+        if (!bookmarks.length) {
+            pgBookmarkList.innerHTML = '<div class="playground-bookmark-empty">No bookmarks saved. Configure a request and click "Save Current" above.</div>';
+            return;
+        }
+        var html = '';
+        bookmarks.forEach(function (bm, idx) {
+            html += '<div class="playground-bookmark-item" data-idx="' + idx + '">' +
+                '<span class="bm-name">' + (bm.name || 'Untitled') + '</span>' +
+                '<span class="bm-endpoint">' + bm.endpoint + '</span>' +
+                '<button class="bm-delete" data-idx="' + idx + '" title="Delete bookmark">&times;</button>' +
+                '</div>';
+        });
+        pgBookmarkList.innerHTML = html;
+
+        pgBookmarkList.querySelectorAll('.playground-bookmark-item').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                if (e.target.classList.contains('bm-delete')) return;
+                var bm = loadBookmarks()[parseInt(el.dataset.idx)];
+                if (!bm) return;
+                pgEndpoint.value = bm.endpoint;
+                pgPartnerId.value = bm.partnerId || '';
+                pgPayload.value = bm.payload;
+                pgEnv.value = bm.env || pgEnv.options[0].value;
+                pgEnv.dispatchEvent(new Event('change'));
+                updateLineNumbers();
+                document.querySelector('.playground-tab[data-tab="composer"]').click();
+            });
+        });
+
+        pgBookmarkList.querySelectorAll('.bm-delete').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var bookmarks = loadBookmarks();
+                bookmarks.splice(parseInt(btn.dataset.idx), 1);
+                saveBookmarks(bookmarks);
+                renderBookmarks();
+            });
+        });
+    }
+
+    pgBookmarkSave.addEventListener('click', function () {
+        var name = pgBookmarkName.value.trim() || 'Request ' + (loadBookmarks().length + 1);
+        var bookmarks = loadBookmarks();
+        bookmarks.push({
+            name: name,
+            endpoint: pgEndpoint.value,
+            partnerId: pgPartnerId.value,
+            payload: pgPayload.value,
+            env: pgEnv.value,
+            ts: new Date().toISOString()
+        });
+        saveBookmarks(bookmarks);
+        pgBookmarkName.value = '';
+        renderBookmarks();
+    });
+    renderBookmarks();
+
+    /* ══════════════════════════════════════════════
+       12. FULLSCREEN
+       ══════════════════════════════════════════════ */
+    var pgFullscreenBtn = document.getElementById('pgFullscreen');
+    var playgroundEl = document.querySelector('.playground');
+
+    pgFullscreenBtn.addEventListener('click', function () {
+        playgroundEl.classList.toggle('fullscreen');
+        var isFS = playgroundEl.classList.contains('fullscreen');
+        pgFullscreenBtn.title = isFS ? 'Exit fullscreen (F11)' : 'Toggle fullscreen (F11)';
+        pgFullscreenBtn.innerHTML = isFS
+            ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6v6m10-10h-6V4M14 10l7-7M3 21l7-7"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+        document.body.style.overflow = isFS ? 'hidden' : '';
+    });
+
+    /* ══════════════════════════════════════════════
+       13. RESPONSE SEARCH
+       ══════════════════════════════════════════════ */
+    function searchResponse() {
+        var query = pgSearchInput.value.trim().toLowerCase();
+        var pre = pgResponseBody.querySelector('pre');
+        if (!pre || !query) {
+            pgSearchCount.textContent = '';
+            if (pre && lastResponseJSON) pre.innerHTML = highlightJSON(lastResponseJSON);
+            return;
+        }
+        var plainText = lastResponseJSON.toLowerCase();
+        var count = 0;
+        var idx = -1;
+        while ((idx = plainText.indexOf(query, idx + 1)) !== -1) count++;
+        pgSearchCount.textContent = count + ' match' + (count !== 1 ? 'es' : '');
+
+        if (count > 0) {
+            var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var regex = new RegExp('(' + escaped + ')', 'gi');
+            var markedText = lastResponseJSON.replace(regex, '\x00MARK_START\x00$1\x00MARK_END\x00');
+            var highlighted = highlightJSON(markedText);
+            highlighted = highlighted
+                .replace(/\x00MARK_START\x00/g, '<mark style="background:#fef3cd;color:#856404;padding:1px 2px;border-radius:2px;">')
+                .replace(/\x00MARK_END\x00/g, '</mark>');
+            pre.innerHTML = highlighted;
+        }
+    }
+    pgSearchInput.addEventListener('input', searchResponse);
+
+    /* ══════════════════════════════════════════════
+       14. KEYBOARD SHORTCUTS MODAL
+       ══════════════════════════════════════════════ */
+    var pgShortcutsOverlay = document.getElementById('pgShortcutsOverlay');
+    var pgShortcutsBtn = document.getElementById('pgShortcutsBtn');
+    var pgShortcutsClose = document.getElementById('pgShortcutsClose');
+
+    pgShortcutsBtn.addEventListener('click', function () { pgShortcutsOverlay.classList.add('active'); });
+    pgShortcutsClose.addEventListener('click', function () { pgShortcutsOverlay.classList.remove('active'); });
+    pgShortcutsOverlay.addEventListener('click', function (e) {
+        if (e.target === pgShortcutsOverlay) pgShortcutsOverlay.classList.remove('active');
+    });
+
+    /* ══════════════════════════════════════════════
+       15. HEALTH CHECK PING
+       ══════════════════════════════════════════════ */
+    var pgHealthDot = document.getElementById('pgHealthDot');
+    var pgHealthText = document.getElementById('pgHealthText');
+    var pgHealthEl = document.getElementById('pgHealth');
+
+    function checkHealth() {
+        pgHealthDot.className = 'health-dot checking';
+        pgHealthText.textContent = 'Checking...';
+        var url = pgEnv.value + '/web/webclient/version_info';
+        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","method":"call","params":{}}' })
+            .then(function (res) {
+                if (res.ok) { pgHealthDot.className = 'health-dot online'; pgHealthText.textContent = 'Online'; }
+                else { pgHealthDot.className = 'health-dot offline'; pgHealthText.textContent = 'Error ' + res.status; }
+            })
+            .catch(function () { pgHealthDot.className = 'health-dot offline'; pgHealthText.textContent = 'Offline'; });
+    }
+    pgHealthEl.addEventListener('click', checkHealth);
+    pgEnv.addEventListener('change', function () { setTimeout(checkHealth, 300); });
+    checkHealth();
+
+    /* ══════════════════════════════════════════════
+       16. GLOBAL PLAYGROUND KEYBOARD SHORTCUTS
+       ══════════════════════════════════════════════ */
+    document.addEventListener('keydown', function (e) {
+        var inPlayground = playgroundEl.contains(document.activeElement) || playgroundEl.classList.contains('fullscreen');
+
+        if (e.key === 'F11' && (inPlayground || playgroundEl.classList.contains('fullscreen'))) {
+            e.preventDefault();
+            pgFullscreenBtn.click();
+        }
+        if (e.key === 'Escape') {
+            if (playgroundEl.classList.contains('fullscreen')) pgFullscreenBtn.click();
+            if (pgShortcutsOverlay.classList.contains('active')) pgShortcutsOverlay.classList.remove('active');
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'F' && inPlayground) {
+            e.preventDefault();
+            document.getElementById('pgFormat').click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'M' || e.key === 'm') && inPlayground) {
+            e.preventDefault();
+            document.getElementById('pgMinify').click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f' && inPlayground && lastResponseJSON) {
+            e.preventDefault();
+            pgSearchBar.style.display = '';
+            pgSearchInput.focus();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'd' && inPlayground) {
+            e.preventDefault();
+            document.querySelector('.playground-tab[data-tab="bookmarks"]').click();
+            pgBookmarkName.focus();
+        }
+        if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+            pgShortcutsOverlay.classList.add('active');
+        }
+    });
+
+    /* Clear */
+    pgClearBtn.addEventListener('click', function () {
+        pgPayload.value = samplePayloads[pgEndpoint.value] || '{}';
+        updateLineNumbers();
+        pgStatus.textContent = '';
+        pgTimer.textContent = '';
+        pgResponseMeta.style.display = 'none';
+        pgCopyResponse.style.display = 'none';
+        pgSearchBar.style.display = 'none';
+        pgSearchInput.value = '';
+        pgSearchCount.textContent = '';
+        pgImagePreview.style.display = 'none';
+        lastResponseJSON = '';
+        var oldPre = pgResponseBody.querySelector('pre');
+        if (oldPre) oldPre.remove();
+        pgEmptyState.style.display = '';
+    });
+
+});
+</script>
+
+</body>
+</html>
